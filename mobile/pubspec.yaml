@@ -16,14 +16,14 @@ dependencies:
     sdk: flutter
   intl: any
   # Paquet de départ décompressé en Dart pur, aussi dans le navigateur
-  archive: ^4.0.7
+  archive: ^4.7.1
   # Stockage du navigateur pour la version web
   web: ^1.1.1
   # Jeton de l'API rangé dans le stockage chiffré du téléphone
-  flutter_local_notifications: ^23.0.3
+  flutter_local_notifications: ^23.0.4
   flutter_secure_storage: ^11.2.0
   # Schémas des questions, livrés en SVG par le serveur
-  flutter_svg: ^2.3.2
+  flutter_svg: ^2.5.1
   flutter_timezone: ^5.1.1
   # Widget de l'écran d'accueil : questions à revoir et prochain entretien
   home_widget: ^0.10.0
@@ -33,7 +33,7 @@ dependencies:
   # Envoi du CV : feuille de partage du système (courriel, Drive, enregistrer)
   share_plus: ^13.2.0
   # Bac à sable SQL hors ligne : SQLite embarqué dans l'application
-  sqlite3: ^3.9.0
+  sqlite3: ^3.9.2
   timezone: ^0.11.2
   url_launcher: ^6.3.3
   # Identifiant de chaque réponse : le serveur ignore un envoi en double
