@@ -32,18 +32,20 @@ Future<void> openOfferUrl(BuildContext pContext, Map<String, dynamic> pOffer) as
   }
 }
 
-/// Offres affichées selon les filtres : près de chez moi, retenues, et à ma
+/// Offres affichées selon les filtres : près de chez moi, retenues, venues des alertes e-mail, et à ma
 /// portée selon la mobilité choisie (télétravail d'abord, puis le trajet le plus court).
 List<Map<String, dynamic>> filterOffers(
   List<Map<String, dynamic>> pOffers, {
   bool pNearOnly = false,
   bool pRetainedOnly = false,
+  bool pAlertsOnly = false,
   MobilityProfile? pMobility,
 }) {
   final vKept = [
     for (final vOffer in pOffers)
       if ((!pNearOnly || vOffer['near'] == true) &&
-          (!pRetainedOnly || retainedStatuses.contains(vOffer['status'])))
+          (!pRetainedOnly || retainedStatuses.contains(vOffer['status'])) &&
+          (!pAlertsOnly || vOffer['source'] == 'alert'))
         vOffer,
   ];
 
@@ -68,6 +70,9 @@ class _OffersScreenState extends State<OffersScreen> {
 
   /// Seules les offres à portée de la mobilité choisie, le télétravail en tête.
   bool reachOnly = false;
+
+  /// Seules les offres tirées des alertes e-mail du PC, à trier.
+  bool alertsOnly = false;
 
   @override
   void initState() {
@@ -128,10 +133,12 @@ class _OffersScreenState extends State<OffersScreen> {
         listenable: vState,
         builder: (_, __) {
           final vHasNear = vState.offers.any((vOffer) => vOffer['near'] == true);
+          final vHasAlerts = vState.offers.any((vOffer) => vOffer['source'] == 'alert');
           final vOffers = filterOffers(
             vState.offers,
             pNearOnly: nearOnly,
             pRetainedOnly: retainedOnly,
+            pAlertsOnly: alertsOnly,
             pMobility: reachOnly ? vState.mobility : null,
           );
 
@@ -166,6 +173,15 @@ class _OffersScreenState extends State<OffersScreen> {
                     selected: reachOnly,
                     onSelected: (pSelected) => setState(() => reachOnly = pSelected),
                   ),
+                  // Ce filtre n'apparaît qu'avec des offres venues des alertes e-mail.
+                  if (vHasAlerts)
+                    FilterChip(
+                      key: const Key('offers-alerts'),
+                      avatar: const Icon(Icons.mail_outline, size: 18),
+                      label: Text(context.texts.offersAlertes),
+                      selected: alertsOnly,
+                      onSelected: (pSelected) => setState(() => alertsOnly = pSelected),
+                    ),
                   // Ce filtre n'apparaît qu'avec un domicile et un rayon réglés sur le PC.
                   if (vHasNear)
                     FilterChip(

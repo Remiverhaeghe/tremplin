@@ -80,4 +80,15 @@ void main() {
     expect(filterOffers(vOffers), hasLength(4));
     expect(filterOffers(vOffers, pMobility: const MobilityProfile(remoteOnly: true)), hasLength(2));
   });
+
+  test('filterOffers garde seulement les offres venues des alertes e-mail', () {
+    final vMixed = [
+      {'source': 'alert', 'source_id': '1'},
+      {'source': 'remotive', 'source_id': '2'},
+    ];
+
+    expect(filterOffers(vMixed, pAlertsOnly: true), hasLength(1));
+    expect(filterOffers(vMixed, pAlertsOnly: true).single['source'], 'alert');
+    expect(filterOffers(vMixed), hasLength(2));
+  });
 }

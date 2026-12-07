@@ -8,7 +8,9 @@ dans l'historique git.
 ### Alertes e-mail LinkedIn et Indeed
 - Le planificateur lit les alertes d'emploi reçues sur Gmail (3 derniers jours, au plus toutes les 3 heures) et ajoute leurs offres : source « Alerte e-mail », entreprise « Entreprise à préciser », lien nettoyé du suivi
 - Une offre déjà vue n'est pas ajoutée deux fois, même si son lien change de paramètres
-- Seuls les expéditeurs `linkedin.com` et `indeed.com` sont lus ; les offres arrivent ensuite sur le téléphone comme les autres
+- Expéditeurs lus : LinkedIn, Indeed, Welcome to the Jungle et France Travail ; les offres arrivent ensuite sur le téléphone comme les autres
+- L'entreprise est lue dans l'adresse quand elle y est (Welcome to the Jungle, LinkedIn « …-at-entreprise-… »)
+- Téléphone : filtre « Alertes e-mail » dans la liste des offres, visible seulement quand de telles offres existent (`test/mobility_screen_test.dart`)
 - Tests : `tests/job/test_alert_emails.py`
 
 ### Appli mobile : mobilité

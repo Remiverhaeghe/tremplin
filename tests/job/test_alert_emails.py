@@ -9,6 +9,7 @@ import job.alert_emails as alert_emails
 from job.alert_emails import (
     UNKNOWN_COMPANY,
     find_alert_offers,
+    guess_company,
     import_alert_offers,
     is_alert_sender,
     normalize_job_url,
@@ -74,6 +75,15 @@ def test_sender_must_be_linkedin_or_indeed():
             "https://fr.indeed.com/rc/clk?jk=0123456789abcdef&fccid=9",
             "https://fr.indeed.com/viewjob?jk=0123456789abcdef",
         ),
+        (
+            "https://www.welcometothejungle.com/fr/companies/acme-test/jobs/dev-java_lille?q=1",
+            "https://www.welcometothejungle.com/fr/companies/acme-test/jobs/dev-java_lille",
+        ),
+        (
+            "https://candidat.francetravail.fr/offres/recherche/detail/123ABCD?x=1",
+            "https://candidat.francetravail.fr/offres/recherche/detail/123ABCD",
+        ),
+        ("https://exemple.fr/offres/recherche/detail/123ABCD", None),
         ("https://fr.indeed.com/viewjob?jk=zz", None),
         ("https://www.linkedin.com/feed/", None),
         ("https://exemple.fr/jobs/view/3912345678", None),
@@ -106,7 +116,8 @@ def test_offers_are_grouped_by_url_with_the_best_title():
 
     assert find_alert_offers([vMessage]) == {
         "https://www.linkedin.com/jobs/view/3912345678": (
-            "Développeur Java Acme Test Lille"
+            "Développeur Java Acme Test Lille",
+            "",
         )
     }
 
@@ -189,3 +200,32 @@ def test_due_import_is_spaced_and_needs_gmail(database_file, monkeypatch):
     monkeypatch.setattr(alert_emails, "read_recent_messages", fail)
 
     assert run_due_alert_import(database_file, NOW + timedelta(hours=4)) is None
+
+
+def test_company_is_read_from_the_url_when_it_is_there():
+    """Vérifie l'entreprise lue dans les adresses Welcome to the Jungle et LinkedIn."""
+
+    vJungle = "https://www.welcometothejungle.com/fr/companies/acme-test/jobs/dev-java"
+    vLinkedin = "https://fr.linkedin.com/jobs/view/dev-java-at-acme-test-3912345678"
+
+    assert guess_company(vJungle) == "Acme Test"
+    assert guess_company(vLinkedin) == "Acme Test"
+    assert guess_company("https://www.linkedin.com/jobs/view/3912345678") == ""
+    assert guess_company("https://fr.indeed.com/viewjob?jk=0123456789abcdef") == ""
+
+
+def test_import_uses_the_company_from_the_url(database_file):
+    """Vérifie que l'entreprise connue remplace « Entreprise à préciser »."""
+
+    vMessage = build_alert(
+        "Welcome <jobs@welcometothejungle.com>",
+        [
+            (
+                "https://www.welcometothejungle.com/fr/companies/acme-test/jobs/dev-java",
+                "Développeur Java H/F",
+            )
+        ],
+    )
+
+    assert import_alert_offers(database_file, [vMessage], NOW) == 1
+    assert list(get_offers(database_file)["company"]) == ["Acme Test"]

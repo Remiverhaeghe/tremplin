@@ -31,8 +31,18 @@ MAX_TITLE_LENGTH = 150
 MIN_TITLE_LENGTH = 8
 
 # Domaines d'expéditeur reconnus, comparés à la fin de l'adresse du message
-ALERT_DOMAINS = ("linkedin.com", "indeed.com")
-LINKEDIN_JOB = re.compile(r"/(?:comm/)?jobs/view/(?:[\w-]*?-)?(\d{6,})")
+ALERT_DOMAINS = (
+    "linkedin.com",
+    "indeed.com",
+    "welcometothejungle.com",
+    "francetravail.fr",
+    "pole-emploi.fr",
+)
+LINKEDIN_JOB = re.compile(r"/(?:comm/)?jobs/view/(?:([\w-]*?)-)?(\d{6,})")
+# Welcome to the Jungle : l'entreprise est dans le chemin, /companies/<entreprise>/jobs/<poste>
+JUNGLE_JOB = re.compile(r"^/(?:[a-z]{2}/)?companies/([\w-]+)/jobs/([\w-]+)")
+FRANCE_TRAVAIL_JOB = re.compile(r"/offres/recherche/detail/(\w{5,10})")
+FRANCE_TRAVAIL_HOSTS = ("candidat.francetravail.fr", "candidat.pole-emploi.fr")
 
 # Textes de bouton sans valeur de titre
 GENERIC_ANCHORS = (
@@ -78,7 +88,7 @@ def normalize_job_url(pUrl):
             vMatch = LINKEDIN_JOB.search(vParts.path)
 
             if vMatch:
-                rUrl = f"https://www.linkedin.com/jobs/view/{vMatch.group(1)}"
+                rUrl = f"https://www.linkedin.com/jobs/view/{vMatch.group(2)}"
 
         elif vHost == "indeed.com" or vHost.endswith(".indeed.com"):
             vKey = parse_qs(vParts.query).get("jk", [""])[0]
@@ -86,7 +96,47 @@ def normalize_job_url(pUrl):
             if re.fullmatch(r"[0-9a-f]{8,32}", vKey):
                 rUrl = f"https://{vHost}/viewjob?jk={vKey}"
 
+        elif vHost == "welcometothejungle.com" or vHost.endswith(
+            ".welcometothejungle.com"
+        ):
+            vMatch = JUNGLE_JOB.search(vParts.path)
+
+            if vMatch:
+                rUrl = (
+                    "https://www.welcometothejungle.com/fr/companies/"
+                    f"{vMatch.group(1)}/jobs/{vMatch.group(2)}"
+                )
+
+        elif vHost in FRANCE_TRAVAIL_HOSTS:
+            vMatch = FRANCE_TRAVAIL_JOB.search(vParts.path)
+
+            if vMatch:
+                rUrl = f"https://{vHost}/offres/recherche/detail/{vMatch.group(1)}"
+
     return rUrl
+
+
+def guess_company(pUrl):
+    """Retourne l'entreprise lue dans l'adresse d'une offre, ou chaîne vide.
+
+    Seuls Welcome to the Jungle (chemin /companies/<entreprise>/) et les
+    adresses LinkedIn à ancre « …-at-<entreprise>-<n> » la donnent.
+    """
+
+    rCompany = ""
+    vPath = urlparse(pUrl or "").path
+    vJungle = JUNGLE_JOB.search(vPath)
+    vLinkedin = LINKEDIN_JOB.search(vPath)
+
+    if vJungle:
+        rCompany = vJungle.group(1)
+
+    elif vLinkedin and vLinkedin.group(1) and "-at-" in vLinkedin.group(1):
+        rCompany = vLinkedin.group(1).rpartition("-at-")[2]
+
+    rCompany = rCompany.replace("-", " ").strip().title()
+
+    return rCompany
 
 
 def is_usable_title(pText):
@@ -99,13 +149,14 @@ def is_usable_title(pText):
 
 
 def find_alert_offers(pMessages):
-    """Retourne les offres des messages d'alerte : {adresse: titre}, sans doublon.
+    """Retourne les offres des messages d'alerte : {adresse: (titre, entreprise)}.
 
     Quand une adresse a plusieurs liens (image, bouton, titre), le texte le plus
     long qui sert de titre est gardé.
     """
 
-    rOffers = {}
+    vTitles = {}
+    vCompanies = {}
 
     for vMessage in pMessages:
         if not is_alert_sender(vMessage["sender"]):
@@ -119,14 +170,13 @@ def find_alert_offers(pMessages):
 
             vTitle = " ".join(vText.split())[:MAX_TITLE_LENGTH]
 
-            if is_usable_title(vTitle) and len(vTitle) > len(rOffers.get(vUrl, "")):
-                rOffers[vUrl] = vTitle
+            vCompanies[vUrl] = vCompanies.get(vUrl) or guess_company(vHref)
 
-            else:
-                rOffers.setdefault(vUrl, "")
+            if is_usable_title(vTitle) and len(vTitle) > len(vTitles.get(vUrl, "")):
+                vTitles[vUrl] = vTitle
 
     # Une adresse sans titre exploitable n'est pas ajoutée.
-    rOffers = {vUrl: vTitle for vUrl, vTitle in rOffers.items() if vTitle}
+    rOffers = {vUrl: (vTitle, vCompanies[vUrl]) for vUrl, vTitle in vTitles.items()}
 
     return rOffers
 
@@ -149,12 +199,12 @@ def import_alert_offers(pDatabaseFile, pMessages, pNow):
             vIndex,
             {
                 "title": vTitle,
-                "company": UNKNOWN_COMPANY,
+                "company": vCompany or UNKNOWN_COMPANY,
                 "url": vUrl,
                 "description": "Offre reçue par alerte e-mail : ouvrir le lien pour le détail.",
             },
         )
-        for vIndex, (vUrl, vTitle) in enumerate(vOffers.items(), start=1)
+        for vIndex, (vUrl, (vTitle, vCompany)) in enumerate(vOffers.items(), start=1)
     ]
     vReport = add_offers(pDatabaseFile, vRows, ALERT_SOURCE, pNow)
 

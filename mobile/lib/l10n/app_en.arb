@@ -114,6 +114,7 @@
   "offersAucuneOffreRecueOffres": "No job offers received. Offers come from the PC: connect it from More, then sync. Revision works without it.",
   "offersRetenues": "Shortlisted",
   "offersPresChezMoi": "Near me",
+  "offersAlertes": "Email alerts",
   "phoneTermsTitre": "Search words",
   "phoneTermsAide": "The phone searches these words (English works best, three at most, separated by commas) on Remotive. Empty: the default words.",
   "offersChercher": "Search remote jobs",
