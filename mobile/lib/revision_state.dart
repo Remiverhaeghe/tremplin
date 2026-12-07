@@ -28,6 +28,7 @@ import 'logic/sql_sandbox.dart';
 import 'logic/exam.dart';
 import 'logic/grading.dart';
 import 'logic/interview_alerts.dart';
+import 'logic/mobility.dart';
 import 'logic/offer_alerts.dart';
 import 'logic/review.dart';
 import 'logic/troubleshooting.dart';
@@ -118,6 +119,9 @@ class RevisionState extends ChangeNotifier
   bool get reminderEnabled => preferences[reminderPreference] == true;
 
   bool get offerAlertsEnabled => preferences[offerAlertPreference] == true;
+
+  /// Mobilité choisie sur le téléphone : moyen de transport, trajet maximal, télétravail seul.
+  MobilityProfile get mobility => MobilityProfile.fromJson(preferences[mobilityPreference]);
 
   bool get hapticsEnabled => preferences[hapticsPreference] != false;
 

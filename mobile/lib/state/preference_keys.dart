@@ -102,6 +102,9 @@ const retainedStatuses = {'INTERESTED', 'APPLIED', 'INTERVIEW'};
 /// Vibration à la correction : courte si juste, appuyée si faux
 const hapticsPreference = 'haptics';
 
+/// Mobilité : moyen de transport, trajet maximal et télétravail seul (JSON).
+const mobilityPreference = 'mobility';
+
 /// Agrandissement du texte, en plus de celui réglé sur le téléphone.
 const textScalePreference = 'text_scale';
 const textScales = [1.0, 1.15, 1.3];

@@ -647,6 +647,8 @@ def build_offer_list(pDatabaseFile, pNow):
             "url": vOffer.get("url"),
             "match_score": vOffer.get("match_score"),
             "distance_km": vOffer.get("distance_km"),
+            # Télétravail : le téléphone le classe avant les offres à trajet
+            "remote": vOffer.get("remote"),
             # Position pour la carte, et offre dans le rayon des alertes
             "latitude": vOffer.get("latitude"),
             "longitude": vOffer.get("longitude"),

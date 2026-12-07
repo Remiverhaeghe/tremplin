@@ -5,6 +5,12 @@ dans l'historique git.
 
 ## Non publié
 
+### Appli mobile : mobilité
+- Réglage « Ma mobilité » dans les offres : moyen de transport (voiture, transports, vélo, à pied), trajet maximal de 15 minutes à 2 heures, télétravail seulement ; rangé sur le téléphone
+- Filtre « À ma portée » : le télétravail d'abord, puis le trajet estimé le plus court ; une offre sans lieu connu reste affichée avec « Lieu à vérifier » au lieu d'être écartée
+- Chaque offre affiche son trajet estimé (« environ 35 min ») selon le moyen choisi
+- L'API des offres envoie le champ `remote`
+- Tests : `test/mobility_test.dart`, `test/mobility_screen_test.dart`
 ### Appli mobile : petites améliorations
 - À propos : « Signaler une question fausse » ouvre un signalement GitHub prérempli (version de l'appli, rien de personnel)
 - Révision : les questions ratées et à revoir passent en premier, et le rappel quotidien les compte à part

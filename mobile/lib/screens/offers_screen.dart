@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/texts.dart';
+import '../logic/mobility.dart';
 import '../revision_state.dart';
 import '../theme.dart';
 import 'cv_apply_screen.dart';
+import 'mobility_sheet.dart';
 import 'offer_detail_screen.dart';
 import 'triage_screen.dart';
 
@@ -27,18 +29,23 @@ Future<void> openOfferUrl(BuildContext pContext, Map<String, dynamic> pOffer) as
   }
 }
 
-/// Offres affichées selon les filtres : près de chez moi, retenues.
+/// Offres affichées selon les filtres : près de chez moi, retenues, et à ma
+/// portée selon la mobilité choisie (télétravail d'abord, puis le trajet le plus court).
 List<Map<String, dynamic>> filterOffers(
   List<Map<String, dynamic>> pOffers, {
   bool pNearOnly = false,
   bool pRetainedOnly = false,
-}) =>
-    [
-      for (final vOffer in pOffers)
-        if ((!pNearOnly || vOffer['near'] == true) &&
-            (!pRetainedOnly || retainedStatuses.contains(vOffer['status'])))
-          vOffer,
-    ];
+  MobilityProfile? pMobility,
+}) {
+  final vKept = [
+    for (final vOffer in pOffers)
+      if ((!pNearOnly || vOffer['near'] == true) &&
+          (!pRetainedOnly || retainedStatuses.contains(vOffer['status'])))
+        vOffer,
+  ];
+
+  return pMobility == null ? vKept : withinReach(vKept, pMobility);
+}
 
 class OffersScreen extends StatefulWidget {
   const OffersScreen({super.key, required this.state});
@@ -56,6 +63,9 @@ class _OffersScreenState extends State<OffersScreen> {
   /// Seules les offres retenues, lisibles même sans réseau.
   bool retainedOnly = false;
 
+  /// Seules les offres à portée de la mobilité choisie, le télétravail en tête.
+  bool reachOnly = false;
+
   @override
   Widget build(BuildContext context) {
     final vState = widget.state;
@@ -64,6 +74,12 @@ class _OffersScreenState extends State<OffersScreen> {
       appBar: AppBar(
         title: Text(context.texts.offersOffres),
         actions: [
+          IconButton(
+            key: const Key('offers-mobility'),
+            tooltip: context.texts.offersMobilite,
+            icon: const Icon(Icons.directions_walk),
+            onPressed: () => showMobilitySheet(context, vState),
+          ),
           IconButton(
             tooltip: context.texts.commonTriRapide,
             icon: const Icon(Icons.swipe),
@@ -81,6 +97,7 @@ class _OffersScreenState extends State<OffersScreen> {
             vState.offers,
             pNearOnly: nearOnly,
             pRetainedOnly: retainedOnly,
+            pMobility: reachOnly ? vState.mobility : null,
           );
 
           if (vState.offers.isEmpty) {
@@ -106,6 +123,13 @@ class _OffersScreenState extends State<OffersScreen> {
                     label: Text(context.texts.offersRetenues),
                     selected: retainedOnly,
                     onSelected: (pSelected) => setState(() => retainedOnly = pSelected),
+                  ),
+                  FilterChip(
+                    key: const Key('offers-reach'),
+                    avatar: const Icon(Icons.accessible_forward, size: 18),
+                    label: Text(context.texts.offersAMaPortee),
+                    selected: reachOnly,
+                    onSelected: (pSelected) => setState(() => reachOnly = pSelected),
                   ),
                   // Ce filtre n'apparaît qu'avec un domicile et un rayon réglés sur le PC.
                   if (vHasNear)
@@ -163,6 +187,17 @@ class OfferCard extends StatelessWidget {
         ),
       ),
     );
+    final vReach = reachOf(offer, state.mobility);
+    final vReachText = switch (vReach) {
+      Reach.remote => context.texts.offersReachRemote,
+      // Sans réglage de mobilité, un lieu inconnu n'a rien à signaler
+      Reach.unknown => state.mobility.limiting ? context.texts.offersReachUnknown : null,
+      _ => offer['distance_km'] is num
+          ? context.texts.offersReachMinutes(
+              '${travelMinutes((offer['distance_km'] as num).toDouble(), state.mobility.mode)}',
+            )
+          : null,
+    };
     final vDetails = [
       offer['company'],
       offer['location'],
@@ -196,13 +231,25 @@ class OfferCard extends StatelessWidget {
               Text('${offer['title'] ?? ''}', style: vTheme.textTheme.titleMedium),
               if (vDetails.isNotEmpty) Text(vDetails, style: vTheme.textTheme.bodySmall),
               const SizedBox(height: 8),
-              Row(
+              // Les pastilles passent à la ligne sur un écran étroit
+              Wrap(
+                spacing: 6,
                 children: [
                   if (vScore != null)
                     Chip(
                       label: Text(context.texts.offersCorrespondance('$vScore')),
                       visualDensity: VisualDensity.compact,
                     ),
+                  if (vReachText != null)
+                    Chip(
+                      key: Key('offer-reach-${offer['source_id']}'),
+                      label: Text(vReachText),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                ],
+              ),
+              Row(
+                children: [
                   const Spacer(),
                   TextButton.icon(
                     onPressed: () => open(context),

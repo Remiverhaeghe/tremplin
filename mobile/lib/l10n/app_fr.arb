@@ -344,6 +344,37 @@
   "offersAucuneOffreRecueOffres": "Aucune offre reçue. Les offres viennent du PC : connecte-le depuis Plus, puis synchronise. La révision marche sans lui.",
   "offersRetenues": "Retenues",
   "offersPresChezMoi": "Près de chez moi",
+  "offersAMaPortee": "À ma portée",
+  "offersMobilite": "Ma mobilité",
+  "mobilityIntro": "Les offres s'ordonnent selon ton trajet : le télétravail d'abord, puis le plus court. Le temps est une estimation d'après la distance à vol d'oiseau.",
+  "mobilityMode": "Moyen de transport",
+  "mobilityCar": "Voiture",
+  "mobilityTransit": "Transports",
+  "mobilityBike": "Vélo",
+  "mobilityWalk": "À pied",
+  "mobilityMax": "Trajet maximal (aller)",
+  "mobilityNoLimit": "Sans limite",
+  "mobilityMinutes": "{minutes} min",
+  "@mobilityMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "mobilityRemoteOnly": "Télétravail seulement",
+  "mobilityRemoteOnlyHelp": "Écarte les offres qui demandent de se déplacer ; celles dont le lieu est inconnu restent, à vérifier.",
+  "mobilityReset": "Tout afficher",
+  "offersReachRemote": "Télétravail",
+  "offersReachMinutes": "environ {minutes} min",
+  "@offersReachMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "offersReachUnknown": "Lieu à vérifier",
   "offersAucuneOffrePourCes": "Aucune offre pour ces filtres.",
   "offersCorrespondance": "{score} % de correspondance",
   "@offersCorrespondance": {

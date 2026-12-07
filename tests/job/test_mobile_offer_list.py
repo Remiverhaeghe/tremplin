@@ -139,3 +139,5 @@ def test_offer_list_gives_position_and_near_flag(tmp_path):
     assert vOffers["lille"]["latitude"] == 50.63
     assert vOffers["lille"]["near"] is True
     assert vOffers["remote"]["near"] is False
+    assert vOffers["remote"]["remote"] is True
+    assert vOffers["lille"]["remote"] is None
