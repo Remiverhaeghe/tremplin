@@ -150,9 +150,7 @@ def test_offer_list_keeps_offers_seen_two_weeks_ago(tmp_path):
     initialize_database(vDatabaseFile)
     save_offers(
         vDatabaseFile,
-        pd.DataFrame(
-            [{"source": "lever", "source_id": "ancienne", "title": "Dev"}]
-        ),
+        pd.DataFrame([{"source": "lever", "source_id": "ancienne", "title": "Dev"}]),
         NOW - timedelta(days=10),
     )
     save_offers(

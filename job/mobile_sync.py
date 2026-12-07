@@ -614,9 +614,7 @@ def build_offer_list(pDatabaseFile, pNow):
         (vOffer["source"], str(vOffer["source_id"])): vOffer
         for vOffer in find_similar_offers(pDatabaseFile, pNow, MAX_PHONE_SIMILAR)
     }
-    vOffers = get_new_offers(
-        pDatabaseFile, pNow, MAX_PHONE_OFFERS, PHONE_OFFER_DAYS
-    )
+    vOffers = get_new_offers(pDatabaseFile, pNow, MAX_PHONE_OFFERS, PHONE_OFFER_DAYS)
     vKeys = {(vOffer["source"], str(vOffer["source_id"])) for vOffer in vOffers}
     vOffers += [
         clean_missing_values(vOffer)
