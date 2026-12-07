@@ -221,7 +221,10 @@ class RevisionState extends ChangeNotifier
       for (final vOffer in vFound) {...vOffer, 'first_seen_at': vNow.toIso8601String()},
     ];
     offers = mergeLocalOffers(
-      [for (final vOffer in offers) if (vOffer['local'] != true) vOffer],
+      [
+        for (final vOffer in offers)
+          if (vOffer['local'] != true) vOffer
+      ],
       [
         for (final vOffer in offers)
           if (vOffer['local'] == true) vOffer,
