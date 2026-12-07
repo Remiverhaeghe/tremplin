@@ -28,6 +28,8 @@ import 'logic/sql_sandbox.dart';
 import 'logic/exam.dart';
 import 'logic/grading.dart';
 import 'logic/interview_alerts.dart';
+import 'logic/mobility.dart';
+import 'logic/phone_offers.dart';
 import 'logic/offer_alerts.dart';
 import 'logic/review.dart';
 import 'logic/troubleshooting.dart';
@@ -80,6 +82,7 @@ class RevisionState extends ChangeNotifier
     ServerDiscovery? pDiscovery,
     this.reminders,
     this.homeWidget,
+    this.phoneOffers,
   })  : clientFactory = pClientFactory ?? ((pSettings) => ApiClient(pSettings)),
         random = pRandom ?? Random(),
         discovery = pDiscovery ?? ServerDiscovery();
@@ -94,6 +97,9 @@ class RevisionState extends ChangeNotifier
 
   /// Widget de l'écran d'accueil ; absent dans les tests.
   final HomeWidgetUpdater? homeWidget;
+
+  /// Recherche d'offres en télétravail faite par le téléphone, sans le PC ; absente dans les tests.
+  final PhoneOfferSource? phoneOffers;
 
   /// Recherche du serveur sur le Wi-Fi, quand son adresse est inconnue ou a changé.
   final ServerDiscovery discovery;
@@ -118,6 +124,19 @@ class RevisionState extends ChangeNotifier
   bool get reminderEnabled => preferences[reminderPreference] == true;
 
   bool get offerAlertsEnabled => preferences[offerAlertPreference] == true;
+
+  /// Mobilité choisie sur le téléphone : moyen de transport, trajet maximal, télétravail seul.
+  MobilityProfile get mobility => MobilityProfile.fromJson(preferences[mobilityPreference]);
+
+  /// Mots cherchés par le téléphone, réglables ; ceux par défaut sinon.
+  List<String> get phoneTerms {
+    final vTerms = [
+      for (final vTerm in preferences[phoneTermsPreference] as List? ?? const [])
+        if (vTerm is String && vTerm.trim().isNotEmpty) vTerm.trim(),
+    ];
+
+    return vTerms.isEmpty ? defaultPhoneTerms : vTerms;
+  }
 
   bool get hapticsEnabled => preferences[hapticsPreference] != false;
 
@@ -179,6 +198,43 @@ class RevisionState extends ChangeNotifier
           vChange,
       {'source': pOffer['source'], 'source_id': pOffer['source_id'], 'status': pStatus},
     ]);
+  }
+
+  /// Cherche des offres en télétravail sans passer par le PC : au plus toutes les six heures,
+  /// sauf si [pForce]. Retourne le nombre d'offres nouvelles ; zéro sans réseau ou sans source.
+  Future<int> refreshPhoneOffers({bool pForce = false, DateTime? pNow}) async {
+    final vSource = phoneOffers;
+    final vNow = pNow ?? DateTime.now();
+    if (vSource == null ||
+        (!pForce && !isSearchDue(preferences[phoneSearchPreference] as String?, vNow))) {
+      return 0;
+    }
+
+    final vFound = unknownOffers(offers, await vSource.fetch(phoneTerms));
+    if (vFound.isEmpty) {
+      // Une recherche sans résultat compte aussi : elle ne se relance pas à chaque ouverture
+      await savePreference(phoneSearchPreference, vNow.toIso8601String());
+
+      return 0;
+    }
+    final vStamped = [
+      for (final vOffer in vFound) {...vOffer, 'first_seen_at': vNow.toIso8601String()},
+    ];
+    offers = mergeLocalOffers(
+      [
+        for (final vOffer in offers)
+          if (vOffer['local'] != true) vOffer
+      ],
+      [
+        for (final vOffer in offers)
+          if (vOffer['local'] == true) vOffer,
+        ...vStamped,
+      ],
+    );
+    await store.saveOffers(offers);
+    await savePreference(phoneSearchPreference, vNow.toIso8601String());
+
+    return vStamped.length;
   }
 
   List<Map<String, dynamic>> get pendingNotes => [
@@ -449,7 +505,8 @@ class RevisionState extends ChangeNotifier
 
       final vPrevious = offers;
 
-      offers = await pClient.downloadOffers();
+      // Les offres cherchées par le téléphone survivent à la synchronisation
+      offers = mergeLocalOffers(await pClient.downloadOffers(), vPrevious);
       await store.saveOffers(offers);
       await notifyNewOffers(findNewGoodOffers(vPrevious, offers));
       await exchangeReplies(pClient);

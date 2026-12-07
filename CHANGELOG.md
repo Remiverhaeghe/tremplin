@@ -5,6 +5,24 @@ dans l'historique git.
 
 ## Non publié
 
+### Alertes e-mail LinkedIn et Indeed
+- Le planificateur lit les alertes d'emploi reçues sur Gmail (3 derniers jours, au plus toutes les 3 heures) et ajoute leurs offres : source « Alerte e-mail », entreprise « Entreprise à préciser », lien nettoyé du suivi
+- Une offre déjà vue n'est pas ajoutée deux fois, même si son lien change de paramètres
+- Expéditeurs lus : LinkedIn, Indeed, Welcome to the Jungle et France Travail ; les offres arrivent ensuite sur le téléphone comme les autres
+- L'entreprise est lue dans l'adresse quand elle y est (Welcome to the Jungle, LinkedIn « …-at-entreprise-… »)
+- Téléphone : filtre « Alertes e-mail » dans la liste des offres, visible seulement quand de telles offres existent (`test/mobility_screen_test.dart`)
+- Tests : `tests/job/test_alert_emails.py`
+
+### Appli mobile : mobilité
+- Réglage « Ma mobilité » dans les offres : moyen de transport (voiture, transports, vélo, à pied), trajet maximal de 15 minutes à 2 heures, télétravail seulement ; rangé sur le téléphone
+- Filtre « À ma portée » : le télétravail d'abord, puis le trajet estimé le plus court ; une offre sans lieu connu reste affichée avec « Lieu à vérifier » au lieu d'être écartée
+- Chaque offre affiche son trajet estimé (« environ 35 min ») selon le moyen choisi
+- L'API des offres envoie le champ `remote`
+- Plus d'offres sur le téléphone : le PC en envoie jusqu'à 120, vues dans les 14 derniers jours (30 sur 7 jours avant)
+- Le téléphone cherche lui-même des offres en télétravail sur Remotive et Jobicy (API publiques, sans clé), sans le PC : à l'ouverture de la liste des offres au plus toutes les six heures, ou avec le bouton « Chercher des offres en télétravail » ; seules les offres ouvertes depuis la France sont gardées, 150 au plus, et elles survivent à la synchronisation avec le PC
+- Mots cherchés réglables (icône « loupe » des offres) ; par défaut `developer`, `flutter`, `symfony`
+- Tests : `test/phone_offers_test.dart`
+- Tests : `test/mobility_test.dart`, `test/mobility_screen_test.dart`
 ### Appli mobile : petites améliorations
 - À propos : « Signaler une question fausse » ouvre un signalement GitHub prérempli (version de l'appli, rien de personnel)
 - Révision : les questions ratées et à revoir passent en premier, et le rappel quotidien les compte à part

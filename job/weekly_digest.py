@@ -39,14 +39,14 @@ def get_week_key(pNow):
     return rKey
 
 
-def get_new_offers(pDatabaseFile, pNow, pLimit=MAX_DIGEST_OFFERS):
-    """Retourne les offres vues dans la semaine, les mieux notées en tête."""
+def get_new_offers(pDatabaseFile, pNow, pLimit=MAX_DIGEST_OFFERS, pDays=DIGEST_DAYS):
+    """Retourne les offres vues ces derniers jours, les mieux notées en tête."""
 
     vOffers = [
         clean_missing_values(vOffer)
         for vOffer in get_offers(
             pDatabaseFile,
-            pSeenSince=pNow - timedelta(days=DIGEST_DAYS),
+            pSeenSince=pNow - timedelta(days=pDays),
             pHideIgnored=True,
         ).to_dict("records")
     ]

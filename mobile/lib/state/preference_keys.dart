@@ -102,6 +102,13 @@ const retainedStatuses = {'INTERESTED', 'APPLIED', 'INTERVIEW'};
 /// Vibration à la correction : courte si juste, appuyée si faux
 const hapticsPreference = 'haptics';
 
+/// Mobilité : moyen de transport, trajet maximal et télétravail seul (JSON).
+const mobilityPreference = 'mobility';
+
+/// Mots cherchés par le téléphone sur Remotive, et date de la dernière recherche.
+const phoneTermsPreference = 'phone_offer_terms';
+const phoneSearchPreference = 'phone_offer_search_at';
+
 /// Agrandissement du texte, en plus de celui réglé sur le téléphone.
 const textScalePreference = 'text_scale';
 const textScales = [1.0, 1.15, 1.3];

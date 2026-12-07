@@ -114,6 +114,50 @@
   "offersAucuneOffreRecueOffres": "No job offers received. Offers come from the PC: connect it from More, then sync. Revision works without it.",
   "offersRetenues": "Shortlisted",
   "offersPresChezMoi": "Near me",
+  "offersAlertes": "Email alerts",
+  "phoneTermsTitre": "Search words",
+  "phoneTermsAide": "The phone searches these words (English works best, three at most, separated by commas) on Remotive. Empty: the default words.",
+  "offersChercher": "Search remote jobs",
+  "offersAucuneNouvelleTrouvee": "No new offer found.",
+  "offersNouvellesTrouvees": "{count, plural, =1{1 new offer found} other{{count} new offers found}}",
+  "@offersNouvellesTrouvees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offersAMaPortee": "Within reach",
+  "offersMobilite": "My mobility",
+  "mobilityIntro": "Offers are ordered by your commute: remote work first, then the shortest. The time is an estimate from the straight-line distance.",
+  "mobilityMode": "Way of travelling",
+  "mobilityCar": "Car",
+  "mobilityTransit": "Transit",
+  "mobilityBike": "Bike",
+  "mobilityWalk": "On foot",
+  "mobilityMax": "Longest one-way trip",
+  "mobilityNoLimit": "No limit",
+  "mobilityMinutes": "{minutes} min",
+  "@mobilityMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "mobilityRemoteOnly": "Remote work only",
+  "mobilityRemoteOnlyHelp": "Hides offers that need travelling; offers with an unknown place stay, to check.",
+  "mobilityReset": "Show everything",
+  "offersReachRemote": "Remote",
+  "offersReachMinutes": "about {minutes} min",
+  "@offersReachMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "offersReachUnknown": "Check the place",
   "offersAucuneOffrePourCes": "No job offers for these filters.",
   "offersCorrespondance": "{score}% match",
   "offersOuvrir": "Open",

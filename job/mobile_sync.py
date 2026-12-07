@@ -85,8 +85,10 @@ MAX_SYNC_ANSWERS = 500
 MAX_SYNC_EXAMS = 100
 MAX_SYNC_FLAGS = 200
 
-# Nouvelles offres envoyées au téléphone : les mieux notées de la semaine
-MAX_PHONE_OFFERS = 30
+# Nouvelles offres envoyées au téléphone : les mieux notées des deux dernières semaines.
+# Le PC n'est pas toujours allumé : une fenêtre d'une semaine laissait le téléphone presque vide.
+MAX_PHONE_OFFERS = 120
+PHONE_OFFER_DAYS = 14
 
 # Offres proches des candidatures envoyées en plus, si absentes de la liste
 MAX_PHONE_SIMILAR = 5
@@ -612,7 +614,7 @@ def build_offer_list(pDatabaseFile, pNow):
         (vOffer["source"], str(vOffer["source_id"])): vOffer
         for vOffer in find_similar_offers(pDatabaseFile, pNow, MAX_PHONE_SIMILAR)
     }
-    vOffers = get_new_offers(pDatabaseFile, pNow, MAX_PHONE_OFFERS)
+    vOffers = get_new_offers(pDatabaseFile, pNow, MAX_PHONE_OFFERS, PHONE_OFFER_DAYS)
     vKeys = {(vOffer["source"], str(vOffer["source_id"])) for vOffer in vOffers}
     vOffers += [
         clean_missing_values(vOffer)
@@ -647,6 +649,8 @@ def build_offer_list(pDatabaseFile, pNow):
             "url": vOffer.get("url"),
             "match_score": vOffer.get("match_score"),
             "distance_km": vOffer.get("distance_km"),
+            # Télétravail : le téléphone le classe avant les offres à trajet
+            "remote": vOffer.get("remote"),
             # Position pour la carte, et offre dans le rayon des alertes
             "latitude": vOffer.get("latitude"),
             "longitude": vOffer.get("longitude"),

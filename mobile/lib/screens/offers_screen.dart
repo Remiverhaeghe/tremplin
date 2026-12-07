@@ -2,13 +2,18 @@
 // gardées hors ligne : lecture, ouverture de l'annonce et statut envoyé au PC à
 // la synchronisation.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/texts.dart';
+import '../logic/mobility.dart';
 import '../revision_state.dart';
 import '../theme.dart';
 import 'cv_apply_screen.dart';
+import 'mobility_sheet.dart';
+import 'phone_terms_dialog.dart';
 import 'offer_detail_screen.dart';
 import 'triage_screen.dart';
 
@@ -27,18 +32,25 @@ Future<void> openOfferUrl(BuildContext pContext, Map<String, dynamic> pOffer) as
   }
 }
 
-/// Offres affichées selon les filtres : près de chez moi, retenues.
+/// Offres affichées selon les filtres : près de chez moi, retenues, venues des alertes e-mail, et à ma
+/// portée selon la mobilité choisie (télétravail d'abord, puis le trajet le plus court).
 List<Map<String, dynamic>> filterOffers(
   List<Map<String, dynamic>> pOffers, {
   bool pNearOnly = false,
   bool pRetainedOnly = false,
-}) =>
-    [
-      for (final vOffer in pOffers)
-        if ((!pNearOnly || vOffer['near'] == true) &&
-            (!pRetainedOnly || retainedStatuses.contains(vOffer['status'])))
-          vOffer,
-    ];
+  bool pAlertsOnly = false,
+  MobilityProfile? pMobility,
+}) {
+  final vKept = [
+    for (final vOffer in pOffers)
+      if ((!pNearOnly || vOffer['near'] == true) &&
+          (!pRetainedOnly || retainedStatuses.contains(vOffer['status'])) &&
+          (!pAlertsOnly || vOffer['source'] == 'alert'))
+        vOffer,
+  ];
+
+  return pMobility == null ? vKept : withinReach(vKept, pMobility);
+}
 
 class OffersScreen extends StatefulWidget {
   const OffersScreen({super.key, required this.state});
@@ -56,6 +68,32 @@ class _OffersScreenState extends State<OffersScreen> {
   /// Seules les offres retenues, lisibles même sans réseau.
   bool retainedOnly = false;
 
+  /// Seules les offres à portée de la mobilité choisie, le télétravail en tête.
+  bool reachOnly = false;
+
+  /// Seules les offres tirées des alertes e-mail du PC, à trier.
+  bool alertsOnly = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Des offres en télétravail cherchées par le téléphone, au plus toutes les six heures
+    unawaited(widget.state.refreshPhoneOffers());
+  }
+
+  Future<void> searchNow() async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vTexts = context.texts;
+    final vCount = await widget.state.refreshPhoneOffers(pForce: true);
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          vCount == 0 ? vTexts.offersAucuneNouvelleTrouvee : vTexts.offersNouvellesTrouvees(vCount),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vState = widget.state;
@@ -64,6 +102,24 @@ class _OffersScreenState extends State<OffersScreen> {
       appBar: AppBar(
         title: Text(context.texts.offersOffres),
         actions: [
+          IconButton(
+            key: const Key('offers-search'),
+            tooltip: context.texts.offersChercher,
+            icon: const Icon(Icons.travel_explore),
+            onPressed: searchNow,
+          ),
+          IconButton(
+            key: const Key('offers-terms'),
+            tooltip: context.texts.phoneTermsTitre,
+            icon: const Icon(Icons.manage_search),
+            onPressed: () => showPhoneTermsDialog(context, vState),
+          ),
+          IconButton(
+            key: const Key('offers-mobility'),
+            tooltip: context.texts.offersMobilite,
+            icon: const Icon(Icons.directions_walk),
+            onPressed: () => showMobilitySheet(context, vState),
+          ),
           IconButton(
             tooltip: context.texts.commonTriRapide,
             icon: const Icon(Icons.swipe),
@@ -77,10 +133,13 @@ class _OffersScreenState extends State<OffersScreen> {
         listenable: vState,
         builder: (_, __) {
           final vHasNear = vState.offers.any((vOffer) => vOffer['near'] == true);
+          final vHasAlerts = vState.offers.any((vOffer) => vOffer['source'] == 'alert');
           final vOffers = filterOffers(
             vState.offers,
             pNearOnly: nearOnly,
             pRetainedOnly: retainedOnly,
+            pAlertsOnly: alertsOnly,
+            pMobility: reachOnly ? vState.mobility : null,
           );
 
           if (vState.offers.isEmpty) {
@@ -107,6 +166,22 @@ class _OffersScreenState extends State<OffersScreen> {
                     selected: retainedOnly,
                     onSelected: (pSelected) => setState(() => retainedOnly = pSelected),
                   ),
+                  FilterChip(
+                    key: const Key('offers-reach'),
+                    avatar: const Icon(Icons.accessible_forward, size: 18),
+                    label: Text(context.texts.offersAMaPortee),
+                    selected: reachOnly,
+                    onSelected: (pSelected) => setState(() => reachOnly = pSelected),
+                  ),
+                  // Ce filtre n'apparaît qu'avec des offres venues des alertes e-mail.
+                  if (vHasAlerts)
+                    FilterChip(
+                      key: const Key('offers-alerts'),
+                      avatar: const Icon(Icons.mail_outline, size: 18),
+                      label: Text(context.texts.offersAlertes),
+                      selected: alertsOnly,
+                      onSelected: (pSelected) => setState(() => alertsOnly = pSelected),
+                    ),
                   // Ce filtre n'apparaît qu'avec un domicile et un rayon réglés sur le PC.
                   if (vHasNear)
                     FilterChip(
@@ -163,6 +238,17 @@ class OfferCard extends StatelessWidget {
         ),
       ),
     );
+    final vReach = reachOf(offer, state.mobility);
+    final vReachText = switch (vReach) {
+      Reach.remote => context.texts.offersReachRemote,
+      // Sans réglage de mobilité, un lieu inconnu n'a rien à signaler
+      Reach.unknown => state.mobility.limiting ? context.texts.offersReachUnknown : null,
+      _ => offer['distance_km'] is num
+          ? context.texts.offersReachMinutes(
+              '${travelMinutes((offer['distance_km'] as num).toDouble(), state.mobility.mode)}',
+            )
+          : null,
+    };
     final vDetails = [
       offer['company'],
       offer['location'],
@@ -196,13 +282,25 @@ class OfferCard extends StatelessWidget {
               Text('${offer['title'] ?? ''}', style: vTheme.textTheme.titleMedium),
               if (vDetails.isNotEmpty) Text(vDetails, style: vTheme.textTheme.bodySmall),
               const SizedBox(height: 8),
-              Row(
+              // Les pastilles passent à la ligne sur un écran étroit
+              Wrap(
+                spacing: 6,
                 children: [
                   if (vScore != null)
                     Chip(
                       label: Text(context.texts.offersCorrespondance('$vScore')),
                       visualDensity: VisualDensity.compact,
                     ),
+                  if (vReachText != null)
+                    Chip(
+                      key: Key('offer-reach-${offer['source_id']}'),
+                      label: Text(vReachText),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                ],
+              ),
+              Row(
+                children: [
                   const Spacer(),
                   TextButton.icon(
                     onPressed: () => open(context),
