@@ -141,3 +141,27 @@ def test_offer_list_gives_position_and_near_flag(tmp_path):
     assert vOffers["remote"]["near"] is False
     assert vOffers["remote"]["remote"] is True
     assert vOffers["lille"]["remote"] is None
+
+
+def test_offer_list_keeps_offers_seen_two_weeks_ago(tmp_path):
+    """Vérifie qu'une offre vue il y a dix jours est encore envoyée au téléphone."""
+
+    vDatabaseFile = tmp_path / "scraper.db"
+    initialize_database(vDatabaseFile)
+    save_offers(
+        vDatabaseFile,
+        pd.DataFrame(
+            [{"source": "lever", "source_id": "ancienne", "title": "Dev"}]
+        ),
+        NOW - timedelta(days=10),
+    )
+    save_offers(
+        vDatabaseFile,
+        pd.DataFrame([{"source": "lever", "source_id": "vieille", "title": "Dev"}]),
+        NOW - timedelta(days=20),
+    )
+
+    vIds = {vOffer["source_id"] for vOffer in build_offer_list(vDatabaseFile, NOW)}
+
+    assert "ancienne" in vIds
+    assert "vieille" not in vIds

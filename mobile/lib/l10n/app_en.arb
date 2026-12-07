@@ -114,6 +114,16 @@
   "offersAucuneOffreRecueOffres": "No job offers received. Offers come from the PC: connect it from More, then sync. Revision works without it.",
   "offersRetenues": "Shortlisted",
   "offersPresChezMoi": "Near me",
+  "offersChercher": "Search remote jobs",
+  "offersAucuneNouvelleTrouvee": "No new offer found.",
+  "offersNouvellesTrouvees": "{count, plural, =1{1 new offer found} other{{count} new offers found}}",
+  "@offersNouvellesTrouvees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "offersAMaPortee": "Within reach",
   "offersMobilite": "My mobility",
   "mobilityIntro": "Offers are ordered by your commute: remote work first, then the shortest. The time is an estimate from the straight-line distance.",

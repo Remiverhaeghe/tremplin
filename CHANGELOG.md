@@ -10,6 +10,10 @@ dans l'historique git.
 - Filtre « À ma portée » : le télétravail d'abord, puis le trajet estimé le plus court ; une offre sans lieu connu reste affichée avec « Lieu à vérifier » au lieu d'être écartée
 - Chaque offre affiche son trajet estimé (« environ 35 min ») selon le moyen choisi
 - L'API des offres envoie le champ `remote`
+- Plus d'offres sur le téléphone : le PC en envoie jusqu'à 120, vues dans les 14 derniers jours (30 sur 7 jours avant)
+- Le téléphone cherche lui-même des offres en télétravail sur Remotive et Jobicy (API publiques, sans clé), sans le PC : à l'ouverture de la liste des offres au plus toutes les six heures, ou avec le bouton « Chercher des offres en télétravail » ; seules les offres ouvertes depuis la France sont gardées, 150 au plus, et elles survivent à la synchronisation avec le PC
+- Mots cherchés : `developer`, `flutter`, `symfony` (réglage `phone_offer_terms`)
+- Tests : `test/phone_offers_test.dart`
 - Tests : `test/mobility_test.dart`, `test/mobility_screen_test.dart`
 ### Appli mobile : petites améliorations
 - À propos : « Signaler une question fausse » ouvre un signalement GitHub prérempli (version de l'appli, rien de personnel)

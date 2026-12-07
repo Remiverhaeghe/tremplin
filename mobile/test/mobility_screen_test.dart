@@ -5,6 +5,7 @@ import 'package:jobboard_revision/revision_state.dart';
 import 'package:jobboard_revision/screens/offers_screen.dart';
 
 import 'support/fake_reminders.dart';
+import 'support/sample_data.dart';
 
 Map<String, dynamic> offer(String pId, String pTitle, {num? pKm, bool? pRemote}) => {
       'source': 'test',

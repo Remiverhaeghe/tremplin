@@ -344,6 +344,16 @@
   "offersAucuneOffreRecueOffres": "Aucune offre reçue. Les offres viennent du PC : connecte-le depuis Plus, puis synchronise. La révision marche sans lui.",
   "offersRetenues": "Retenues",
   "offersPresChezMoi": "Près de chez moi",
+  "offersChercher": "Chercher des offres en télétravail",
+  "offersAucuneNouvelleTrouvee": "Aucune nouvelle offre trouvée.",
+  "offersNouvellesTrouvees": "{count, plural, =1{1 nouvelle offre trouvée} other{{count} nouvelles offres trouvées}}",
+  "@offersNouvellesTrouvees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "offersAMaPortee": "À ma portée",
   "offersMobilite": "Ma mobilité",
   "mobilityIntro": "Les offres s'ordonnent selon ton trajet : le télétravail d'abord, puis le plus court. Le temps est une estimation d'après la distance à vol d'oiseau.",

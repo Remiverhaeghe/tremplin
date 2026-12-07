@@ -2,6 +2,8 @@
 // gardées hors ligne : lecture, ouverture de l'annonce et statut envoyé au PC à
 // la synchronisation.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -67,6 +69,28 @@ class _OffersScreenState extends State<OffersScreen> {
   bool reachOnly = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Des offres en télétravail cherchées par le téléphone, au plus toutes les six heures
+    unawaited(widget.state.refreshPhoneOffers());
+  }
+
+  Future<void> searchNow() async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vTexts = context.texts;
+    final vCount = await widget.state.refreshPhoneOffers(pForce: true);
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          vCount == 0
+              ? vTexts.offersAucuneNouvelleTrouvee
+              : vTexts.offersNouvellesTrouvees(vCount),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final vState = widget.state;
 
@@ -74,6 +98,12 @@ class _OffersScreenState extends State<OffersScreen> {
       appBar: AppBar(
         title: Text(context.texts.offersOffres),
         actions: [
+          IconButton(
+            key: const Key('offers-search'),
+            tooltip: context.texts.offersChercher,
+            icon: const Icon(Icons.travel_explore),
+            onPressed: searchNow,
+          ),
           IconButton(
             key: const Key('offers-mobility'),
             tooltip: context.texts.offersMobilite,
