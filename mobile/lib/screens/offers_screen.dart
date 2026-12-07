@@ -82,9 +82,7 @@ class _OffersScreenState extends State<OffersScreen> {
     vMessenger.showSnackBar(
       SnackBar(
         content: Text(
-          vCount == 0
-              ? vTexts.offersAucuneNouvelleTrouvee
-              : vTexts.offersNouvellesTrouvees(vCount),
+          vCount == 0 ? vTexts.offersAucuneNouvelleTrouvee : vTexts.offersNouvellesTrouvees(vCount),
         ),
       ),
     );

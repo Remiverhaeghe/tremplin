@@ -21,9 +21,8 @@ class HttpPhoneOfferSource implements PhoneOfferSource {
   static const maxTerms = 3;
 
   Future<Object?> getJson(Uri pUri) async {
-    final vResponse = await client
-        .get(pUri, headers: const {'Accept': 'application/json'})
-        .timeout(timeout);
+    final vResponse =
+        await client.get(pUri, headers: const {'Accept': 'application/json'}).timeout(timeout);
     if (vResponse.statusCode != 200) {
       throw http.ClientException('code ${vResponse.statusCode}', pUri);
     }
