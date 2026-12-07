@@ -7,12 +7,24 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/texts.dart';
 import 'platform/app_services.dart';
 import 'revision_state.dart';
+import 'services/app_log.dart';
 import 'screens/home_screen.dart';
 import 'screens/connect_screen.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Les erreurs non rattrapées vont au journal local, sans traceur tiers.
+  final vPreviousHandler = FlutterError.onError;
+  FlutterError.onError = (pDetails) {
+    appLog.error(pDetails.exception, pDetails.stack);
+    vPreviousHandler?.call(pDetails);
+  };
+  WidgetsBinding.instance.platformDispatcher.onError = (pError, pStack) {
+    appLog.error(pError, pStack);
+
+    return true;
+  };
   // Vérification des offres en arrière-plan sur Android ; rien dans le navigateur.
   await startBackgroundTasks();
 

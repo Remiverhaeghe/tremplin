@@ -458,6 +458,33 @@
   "aboutReport": "Report a wrong question",
   "aboutReportHint": "Opens a prefilled report on GitHub",
   "aboutLicenses": "Library licenses",
+  "logsTitle": "Log",
+  "logsHint": "What the app noted: syncs, offer checks, errors. Addresses, tokens and e-mails are masked. It stays on the phone unless you send it to the PC.",
+  "logsEmpty": "Nothing noted yet.",
+  "logsSend": "Send to the PC",
+  "logsSent": "Log delivered to the PC",
+  "logsSendFailed": "Could not deliver: {reason}",
+  "@logsSendFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "logsSetPc": "Set up the PC",
+  "logsSetPcHint": "Run tools/recevoir_diagnostic.py on the PC: it prints the address, port and token to enter here.",
+  "logsHost": "PC address",
+  "logsPort": "Port",
+  "logsToken": "Token",
+  "logsSave": "Save",
+  "logsCancel": "Cancel",
+  "logsPcSaved": "PC saved",
+  "logsBridgeInvalid": "Invalid address, port or token: the address must be on a private network and the token at least 8 characters.",
+  "logsCopy": "Copy",
+  "logsCopied": "Log copied",
+  "logsClear": "Clear",
+  "logsAbout": "Log",
+  "logsAboutHint": "See, copy or send to the PC what the app noted",
   "hubAboutSubtitle": "Version, language, data and source code",
   "cvTitre": "CV",
   "cvHubSousTitre": "Versions, tailoring to an offer, PDF and Word",

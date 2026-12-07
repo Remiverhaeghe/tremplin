@@ -1,6 +1,6 @@
 // Widget de l'écran d'accueil Android, par le paquet home_widget.
 
-import 'dart:developer';
+import 'app_log.dart';
 
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
