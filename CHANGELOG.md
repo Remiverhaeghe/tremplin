@@ -5,6 +5,12 @@ dans l'historique git.
 
 ## Non publié
 
+### Alertes e-mail LinkedIn et Indeed
+- Le planificateur lit les alertes d'emploi reçues sur Gmail (3 derniers jours, au plus toutes les 3 heures) et ajoute leurs offres : source « Alerte e-mail », entreprise « Entreprise à préciser », lien nettoyé du suivi
+- Une offre déjà vue n'est pas ajoutée deux fois, même si son lien change de paramètres
+- Seuls les expéditeurs `linkedin.com` et `indeed.com` sont lus ; les offres arrivent ensuite sur le téléphone comme les autres
+- Tests : `tests/job/test_alert_emails.py`
+
 ### Appli mobile : mobilité
 - Réglage « Ma mobilité » dans les offres : moyen de transport (voiture, transports, vélo, à pied), trajet maximal de 15 minutes à 2 heures, télétravail seulement ; rangé sur le téléphone
 - Filtre « À ma portée » : le télétravail d'abord, puis le trajet estimé le plus court ; une offre sans lieu connu reste affichée avec « Lieu à vérifier » au lieu d'être écartée

@@ -8,6 +8,8 @@ from datetime import timedelta
 from email.header import decode_header, make_header
 from email.utils import parsedate_to_datetime
 
+from bs4 import BeautifulSoup
+
 from utils.helpers import html_to_text
 from utils.logger import get_logger
 from utils.mailer import get_missing_email_settings
@@ -60,8 +62,26 @@ def read_body(pMessage):
     return rText
 
 
+def read_links(pMessage):
+    """Retourne les liens du HTML d'un message, en couples (adresse, texte du lien)."""
+
+    rLinks = []
+
+    for vPart in pMessage.walk():
+        if vPart.get_content_type() != "text/html":
+            continue
+
+        vPayload = vPart.get_payload(decode=True) or b""
+        vHtml = vPayload.decode(vPart.get_content_charset() or "utf-8", "replace")
+
+        for vAnchor in BeautifulSoup(vHtml, "html.parser").find_all("a", href=True):
+            rLinks.append((vAnchor["href"].strip(), vAnchor.get_text(" ", strip=True)))
+
+    return rLinks
+
+
 def parse_message(pRaw):
-    """Transforme un message brut en dictionnaire : identifiant, expéditeur, objet, date, texte."""
+    """Transforme un message brut en dictionnaire : identifiant, expéditeur, objet, date, texte, liens."""
 
     vMessage = email.message_from_bytes(pRaw)
 
@@ -77,6 +97,7 @@ def parse_message(pRaw):
         "subject": decode_text(vMessage.get("Subject")),
         "date": vDate,
         "text": read_body(vMessage),
+        "links": read_links(vMessage),
     }
 
     return rMessage

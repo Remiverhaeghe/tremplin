@@ -126,9 +126,11 @@ FOLLOW_UP_FILTER = "FOLLOW_UP"
 # Offres ajoutées par l'utilisateur plutôt que trouvées par une recherche
 MANUAL_SOURCE = "manual"
 IMPORT_SOURCE = "import"
+ALERT_SOURCE = "alert"
 ADDED_SOURCE_LABELS = {
     MANUAL_SOURCE: "Saisie manuelle",
     IMPORT_SOURCE: "Import de fichier",
+    ALERT_SOURCE: "Alerte e-mail",
 }
 
 

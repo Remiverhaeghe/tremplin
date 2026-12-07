@@ -68,6 +68,8 @@ Chaque requête porte l'en-tête `Authorization: Bearer <jeton>` ; aucune sessio
 | GET, POST | `/api/v1/skills` | Grille d'auto-évaluation ; niveaux saisis sur le téléphone : `{"levels": {"Java": 6}}` |
 | GET | `/api/v1/replies` | Réponses de recruteurs repérées dans Gmail par le planificateur : offre, statut annoncé, date d'entretien ; jamais le contenu du message |
 
+Les offres envoyées incluent celles tirées des alertes e-mail de LinkedIn et d'Indeed : le planificateur lit les messages de ces deux expéditeurs sur Gmail (même accès que les réponses de recruteurs, lecture seule) et garde les liens d'offres. L'entreprise n'est pas dans le lien : elle est notée « Entreprise à préciser », à compléter depuis la fiche. Le format exact des e-mails varie, seuls les liens `linkedin.com/jobs/view/<n>` et `indeed.*/…?jk=<clé>` sont reconnus.
+
 Les QCM sont dans `questions`. Les calculs, remises en ordre, associations, revues de code et
 schémas à construire sont dans `interactive_questions`, avec leur `type` : une application qui
 ne les connaît pas encore les ignore. Leurs éléments sont dans l'ordre correct, à mélanger à

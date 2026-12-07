@@ -14,6 +14,7 @@ from job.offer_archive import archive_expired_offers
 from job.offer_details import complete_missing_descriptions
 from job.statistics import run_due_source_review
 from job.skill_cache import refresh_detected_skills
+from job.alert_emails import run_due_alert_import
 from job.application_replies import run_due_reply_check
 from job.daily_digest import send_daily_digest_if_due
 from job.monthly_review import send_monthly_review_if_due
@@ -388,6 +389,7 @@ BACKGROUND_TASKS = (
     ("descriptions manquantes", complete_missing_descriptions),
     ("revue de l'utilité des sources", run_due_source_review),
     ("réponses des recruteurs", run_due_reply_check),
+    ("alertes e-mail des sites d'emploi", run_due_alert_import),
     ("essai de restauration", run_due_restore_check),
 )
 
