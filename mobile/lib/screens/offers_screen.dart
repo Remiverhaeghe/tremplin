@@ -13,6 +13,7 @@ import '../revision_state.dart';
 import '../theme.dart';
 import 'cv_apply_screen.dart';
 import 'mobility_sheet.dart';
+import 'phone_terms_dialog.dart';
 import 'offer_detail_screen.dart';
 import 'triage_screen.dart';
 
@@ -103,6 +104,12 @@ class _OffersScreenState extends State<OffersScreen> {
             tooltip: context.texts.offersChercher,
             icon: const Icon(Icons.travel_explore),
             onPressed: searchNow,
+          ),
+          IconButton(
+            key: const Key('offers-terms'),
+            tooltip: context.texts.phoneTermsTitre,
+            icon: const Icon(Icons.manage_search),
+            onPressed: () => showPhoneTermsDialog(context, vState),
           ),
           IconButton(
             key: const Key('offers-mobility'),

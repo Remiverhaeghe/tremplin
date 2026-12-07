@@ -344,6 +344,8 @@
   "offersAucuneOffreRecueOffres": "Aucune offre reçue. Les offres viennent du PC : connecte-le depuis Plus, puis synchronise. La révision marche sans lui.",
   "offersRetenues": "Retenues",
   "offersPresChezMoi": "Près de chez moi",
+  "phoneTermsTitre": "Mots cherchés",
+  "phoneTermsAide": "Le téléphone cherche ces mots (en anglais, trois au plus, séparés par des virgules) sur Remotive. Vide : les mots par défaut.",
   "offersChercher": "Chercher des offres en télétravail",
   "offersAucuneNouvelleTrouvee": "Aucune nouvelle offre trouvée.",
   "offersNouvellesTrouvees": "{count, plural, =1{1 nouvelle offre trouvée} other{{count} nouvelles offres trouvées}}",

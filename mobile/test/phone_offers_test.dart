@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jobboard_revision/logic/phone_offers.dart';
 import 'package:jobboard_revision/revision_state.dart';
 import 'package:jobboard_revision/screens/offers_screen.dart';
+import 'package:jobboard_revision/screens/phone_terms_dialog.dart';
 
 import 'support/fake_reminders.dart';
 import 'support/sample_data.dart';
@@ -202,5 +203,34 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Aucune nouvelle offre trouvée.'), findsOneWidget);
+  });
+
+  test('parseTerms nettoie la saisie : vides, doublons et limite de trois', () {
+    expect(parseTerms(' Flutter, flutter ;; java\nvue, php'), ['Flutter', 'java', 'vue']);
+    expect(parseTerms('  '), isEmpty);
+  });
+
+  testWidgets('le dialogue des mots range la saisie, vide revient aux mots par défaut', (
+    pTester,
+  ) async {
+    final vState = stateWith(_FakeSource(const []));
+    await pTester.pumpWidget(MaterialApp(home: OffersScreen(state: vState)));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('offers-terms')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('phone-terms-field')), 'java, vue');
+    await pTester.tap(find.byKey(const Key('phone-terms-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vState.phoneTerms, ['java', 'vue']);
+
+    await pTester.tap(find.byKey(const Key('offers-terms')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('phone-terms-field')), '');
+    await pTester.tap(find.byKey(const Key('phone-terms-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vState.phoneTerms, defaultPhoneTerms);
   });
 }
