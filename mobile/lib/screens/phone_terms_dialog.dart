@@ -19,8 +19,7 @@ List<String> parseTerms(String pText) {
 }
 
 /// Les mots sont rangés dans les préférences ; une saisie vide revient aux mots par défaut.
-Future<void> showPhoneTermsDialog(BuildContext pContext, RevisionState pState) =>
-    showDialog<void>(
+Future<void> showPhoneTermsDialog(BuildContext pContext, RevisionState pState) => showDialog<void>(
       context: pContext,
       builder: (_) => _PhoneTermsDialog(state: pState),
     );
