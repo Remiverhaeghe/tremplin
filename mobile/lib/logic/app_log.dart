@@ -128,7 +128,9 @@ const autoSendGap = Duration(hours: 6);
 bool autoSendDue(PcBridge pBridge, DateTime pNow) {
   final vLast = pBridge.lastSent;
 
-  return pBridge.auto && pBridge.isValid && (vLast == null || pNow.difference(vLast) >= autoSendGap);
+  return pBridge.auto &&
+      pBridge.isValid &&
+      (vLast == null || pNow.difference(vLast) >= autoSendGap);
 }
 
 String pcBridgeJson(PcBridge pBridge) => jsonEncode({
