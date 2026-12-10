@@ -1,5 +1,7 @@
 // Journal de l'application : lire, copier, effacer, et le déposer sur le PC par le pont.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -38,18 +40,24 @@ class _LogsScreenState extends State<LogsScreen> {
 
   Future<void> _reload() async {
     final vText = await widget.log.read();
-    var vAuto = false;
-    try {
-      vAuto = (await widget.bridgeStore.load()).auto;
-    } on Object {
-      // Sans stockage chiffré disponible, l'interrupteur reste éteint.
-    }
     if (mounted) {
       setState(() {
-        _auto = vAuto;
         _text = vText;
         _loading = false;
       });
+    }
+    unawaited(_loadAuto());
+  }
+
+  /// L'interrupteur se renseigne à part : le journal s'affiche sans attendre le stockage chiffré.
+  Future<void> _loadAuto() async {
+    try {
+      final vBridge = await widget.bridgeStore.load();
+      if (mounted) {
+        setState(() => _auto = vBridge.auto);
+      }
+    } on Object {
+      // Sans stockage chiffré disponible, l'interrupteur reste éteint.
     }
   }
 
