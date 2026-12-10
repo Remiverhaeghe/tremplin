@@ -38,10 +38,15 @@ class _LogsScreenState extends State<LogsScreen> {
 
   Future<void> _reload() async {
     final vText = await widget.log.read();
-    final vBridge = await widget.bridgeStore.load();
+    var vAuto = false;
+    try {
+      vAuto = (await widget.bridgeStore.load()).auto;
+    } on Object {
+      // Sans stockage chiffré disponible, l'interrupteur reste éteint.
+    }
     if (mounted) {
       setState(() {
-        _auto = vBridge.auto;
+        _auto = vAuto;
         _text = vText;
         _loading = false;
       });
@@ -111,10 +116,8 @@ class _LogsScreenState extends State<LogsScreen> {
         ],
       ),
     );
-    vHost.dispose();
-    vPort.dispose();
-    vToken.dispose();
-
+    // Les contrôleurs ne sont pas libérés ici : le champ sert encore pendant la fermeture animée
+    // du dialogue, et ils ne tiennent aucune ressource.
     return rBridge;
   }
 
