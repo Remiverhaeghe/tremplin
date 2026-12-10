@@ -93,7 +93,6 @@ class StartScreen extends StatefulWidget {
 class _StartScreenState extends State<StartScreen> {
   late final Future<void> loading = widget.state.load();
 
-  @override
   Future<void> _autoSendLog() async {
     try {
       await autoSendLog(pStore: SecureBridgeStore(), pLink: HttpPcLink(), pLog: appLog);

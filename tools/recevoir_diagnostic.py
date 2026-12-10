@@ -30,7 +30,8 @@ _UNSAFE_NAME = re.compile(r"[^A-Za-z0-9._-]")
 def safe_name(pValue: str, pDefault: str) -> str:
     """Nom de fichier ou de dossier sans chemin ni caractère spécial"""
 
-    vClean = _UNSAFE_NAME.sub("_", pValue).lstrip(".")[:80]
+    # Ni point au début ni point final : Windows retire ceux de la fin des noms de dossier
+    vClean = _UNSAFE_NAME.sub("_", pValue).strip(".")[:80]
     rName = vClean or pDefault
 
     return rName
@@ -129,7 +130,8 @@ def main() -> int:
     vFolder = Path(vArgs.dossier).expanduser().resolve()
     vFolder.mkdir(parents=True, exist_ok=True)
     vServer = ThreadingHTTPServer(
-        ("0.0.0.0", vArgs.port), make_handler(vFolder, vToken)
+        ("0.0.0.0", vArgs.port),  # nosec B104 : le téléphone doit joindre le PC
+        make_handler(vFolder, vToken),
     )
     print(f"Adresse : {local_address()}  Port : {vArgs.port}  Jeton : {vToken}")
     print(f"Fichiers rangés dans {vFolder}. Ctrl+C pour arrêter.", flush=True)
