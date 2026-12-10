@@ -8,6 +8,7 @@ import 'package:jobboard_revision/l10n/texts.dart';
 import 'package:jobboard_revision/logic/app_info.dart';
 import 'package:jobboard_revision/screens/about_screen.dart';
 import 'package:jobboard_revision/screens/hub_tabs.dart';
+import 'package:jobboard_revision/screens/logs_screen.dart';
 
 import 'widget_test.dart' show buildState;
 
@@ -55,5 +56,15 @@ void main() {
     expect(find.text('Version $appVersion'), findsOneWidget);
     expect(find.text('Comme le téléphone'), findsOneWidget);
     expect(find.text(sourceUrl), findsOneWidget);
+  });
+
+  testWidgets('À propos ouvre le journal', (pTester) async {
+    final vState = await pTester.runAsync(buildState);
+
+    await pTester.pumpWidget(MaterialApp(home: AboutScreen(state: vState!)));
+    await pTester.tap(find.byKey(const Key('about-logs')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(LogsScreen), findsOneWidget);
   });
 }
