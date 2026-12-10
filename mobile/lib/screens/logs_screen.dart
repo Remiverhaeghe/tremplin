@@ -27,6 +27,7 @@ class _LogsScreenState extends State<LogsScreen> {
   var _text = '';
   var _loading = true;
   var _sending = false;
+  var _auto = false;
   String? _message;
 
   @override
@@ -37,8 +38,10 @@ class _LogsScreenState extends State<LogsScreen> {
 
   Future<void> _reload() async {
     final vText = await widget.log.read();
+    final vBridge = await widget.bridgeStore.load();
     if (mounted) {
       setState(() {
+        _auto = vBridge.auto;
         _text = vText;
         _loading = false;
       });
@@ -125,6 +128,21 @@ class _LogsScreenState extends State<LogsScreen> {
     }
   }
 
+  Future<void> _setAuto(AppLocalizations pTexts, bool pOn) async {
+    var vBridge = await widget.bridgeStore.load();
+    if (pOn && !vBridge.isValid) {
+      final vAsked = await _askBridge(pTexts, vBridge);
+      if (vAsked == null) {
+        return;
+      }
+      vBridge = vAsked;
+    }
+    await widget.bridgeStore.save(vBridge.copyWith(auto: pOn));
+    if (mounted) {
+      setState(() => _auto = pOn);
+    }
+  }
+
   Future<void> _send(AppLocalizations pTexts) async {
     var vBridge = await widget.bridgeStore.load();
     if (!vBridge.isValid) {
@@ -198,6 +216,14 @@ class _LogsScreenState extends State<LogsScreen> {
                       child: Text(vTexts.logsClear),
                     ),
                   ],
+                ),
+                SwitchListTile(
+                  key: const Key('logs-auto'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(vTexts.logsAuto),
+                  subtitle: Text(vTexts.logsAutoHint),
+                  value: _auto,
+                  onChanged: (pOn) => _setAuto(vTexts, pOn),
                 ),
                 if (_message != null)
                   Padding(

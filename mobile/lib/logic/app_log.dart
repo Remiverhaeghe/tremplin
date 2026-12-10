@@ -89,22 +89,56 @@ String maskHost(String pHost) {
 
 /// Où déposer : adresse, port et jeton du récepteur (`tools/recevoir_diagnostic.py`).
 class PcBridge {
-  const PcBridge({this.host = '', this.port = defaultBridgePort, this.token = ''});
+  const PcBridge({
+    this.host = '',
+    this.port = defaultBridgePort,
+    this.token = '',
+    this.auto = false,
+    this.lastSent,
+  });
 
   final String host;
   final int port;
   final String token;
 
+  /// Envoi du journal au PC à l'ouverture de l'appli, sans geste, au plus toutes les six heures.
+  final bool auto;
+
+  /// Dernier dépôt réussi, tous modes confondus.
+  final DateTime? lastSent;
+
   /// Prêt à servir : une adresse de réseau privé, un port valide et un jeton d'au moins 8 signes.
   bool get isValid =>
       isPrivateAddress(host.trim()) && port >= 1024 && port <= 65535 && token.trim().length >= 8;
 
-  PcBridge copyWith({String? host, int? port, String? token}) =>
-      PcBridge(host: host ?? this.host, port: port ?? this.port, token: token ?? this.token);
+  PcBridge copyWith({String? host, int? port, String? token, bool? auto, DateTime? lastSent}) =>
+      PcBridge(
+        host: host ?? this.host,
+        port: port ?? this.port,
+        token: token ?? this.token,
+        auto: auto ?? this.auto,
+        lastSent: lastSent ?? this.lastSent,
+      );
 }
 
-String pcBridgeJson(PcBridge pBridge) =>
-    jsonEncode({'version': 1, 'host': pBridge.host, 'port': pBridge.port, 'token': pBridge.token});
+/// Écart minimal entre deux envois automatiques du journal.
+const autoSendGap = Duration(hours: 6);
+
+/// L'envoi automatique est-il dû ? Réglé, valide, et le dernier dépôt date de plus de six heures.
+bool autoSendDue(PcBridge pBridge, DateTime pNow) {
+  final vLast = pBridge.lastSent;
+
+  return pBridge.auto && pBridge.isValid && (vLast == null || pNow.difference(vLast) >= autoSendGap);
+}
+
+String pcBridgeJson(PcBridge pBridge) => jsonEncode({
+      'version': 1,
+      'host': pBridge.host,
+      'port': pBridge.port,
+      'token': pBridge.token,
+      'auto': pBridge.auto,
+      if (pBridge.lastSent != null) 'lastSent': pBridge.lastSent!.millisecondsSinceEpoch,
+    });
 
 /// Relit le pont rangé ; un texte abîmé ou absent donne un pont vide.
 PcBridge parsePcBridge(String? pText) {
@@ -124,6 +158,10 @@ PcBridge parsePcBridge(String? pText) {
       host: vHost is String ? vHost : '',
       port: vPort is int ? vPort : defaultBridgePort,
       token: vToken is String ? vToken : '',
+      auto: vDecoded['auto'] == true,
+      lastSent: vDecoded['lastSent'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(vDecoded['lastSent'] as int)
+          : null,
     );
   } on FormatException {
     return const PcBridge();

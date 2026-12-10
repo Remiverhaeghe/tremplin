@@ -480,6 +480,8 @@
   "logsCancel": "Cancel",
   "logsPcSaved": "PC saved",
   "logsBridgeInvalid": "Invalid address, port or token: the address must be on a private network and the token at least 8 characters.",
+  "logsAuto": "Send automatically",
+  "logsAutoHint": "When the app opens, at most every 6 hours, to the PC set above.",
   "logsCopy": "Copy",
   "logsCopied": "Log copied",
   "logsClear": "Clear",

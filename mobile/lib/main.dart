@@ -8,6 +8,8 @@ import 'l10n/texts.dart';
 import 'platform/app_services.dart';
 import 'revision_state.dart';
 import 'services/app_log.dart';
+import 'services/auto_log_send.dart';
+import 'services/pc_link.dart';
 import 'screens/home_screen.dart';
 import 'screens/connect_screen.dart';
 import 'theme.dart';
@@ -92,6 +94,15 @@ class _StartScreenState extends State<StartScreen> {
   late final Future<void> loading = widget.state.load();
 
   @override
+  Future<void> _autoSendLog() async {
+    try {
+      await autoSendLog(pStore: SecureBridgeStore(), pLink: HttpPcLink(), pLog: appLog);
+    } on Object {
+      // L'envoi automatique ne doit jamais gêner l'ouverture de l'appli.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final rScreen = FutureBuilder<void>(
       future: loading,
@@ -104,7 +115,7 @@ class _StartScreenState extends State<StartScreen> {
         // de réviser tout de suite avec le paquet livré
         return widget.state.settings == null && widget.state.package == null
             ? ConnectScreen(state: widget.state)
-            : HomeScreen(state: widget.state);
+            : HomeScreen(state: widget.state, autoSend: _autoSendLog);
       },
     );
 

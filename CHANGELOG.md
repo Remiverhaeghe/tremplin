@@ -9,6 +9,7 @@ dans l'historique git.
 - Le téléphone tient un journal local (400 lignes, À propos puis Journal) : synchronisations, vérifications d'offres en arrière-plan, pont, et erreurs non rattrapées avec les lignes de pile de l'appli ; adresses réseau, courriels, jetons et longues suites opaques y sont masqués
 - « Envoyer au PC » dépose le journal par HTTP sur le récepteur `python -m tools.recevoir_diagnostic` (port 8765, jeton, réseau privé seulement, 25 Mo au plus, nom de fichier nettoyé) ; l'adresse, le port et le jeton se saisissent une fois et restent dans le stockage chiffré du téléphone, jamais dans le journal
 - Copier et effacer le journal depuis le même écran
+- Interrupteur « Envoyer automatiquement » : à l'ouverture de l'appli et au retour dans l'appli, le journal part sur le PC réglé si le dernier dépôt date de plus de six heures ; un échec reste silencieux et se retente à l'ouverture suivante
 
 ### Alertes e-mail LinkedIn et Indeed
 - Le planificateur lit les alertes d'emploi reçues sur Gmail (3 derniers jours, au plus toutes les 3 heures) et ajoute leurs offres : source « Alerte e-mail », entreprise « Entreprise à préciser », lien nettoyé du suivi

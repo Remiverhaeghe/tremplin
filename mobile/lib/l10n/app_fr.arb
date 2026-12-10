@@ -1479,6 +1479,8 @@
   "logsCancel": "Annuler",
   "logsPcSaved": "PC enregistré",
   "logsBridgeInvalid": "Adresse, port ou jeton non valide : l'adresse doit être celle d'un réseau privé et le jeton faire 8 signes au moins.",
+  "logsAuto": "Envoyer automatiquement",
+  "logsAutoHint": "À l'ouverture de l'appli, au plus toutes les 6 heures, sur le PC réglé ci-dessus.",
   "logsCopy": "Copier",
   "logsCopied": "Journal copié",
   "logsClear": "Effacer",
