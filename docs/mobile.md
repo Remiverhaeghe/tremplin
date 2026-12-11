@@ -91,3 +91,28 @@ Parcours, versions et export PDF, Word et texte depuis l'onglet Entretien, et «
 ## Offres cherchées par le téléphone
 
 Sans le PC, l'application cherche elle-même des offres en télétravail : Remotive (une requête par mot cherché, trois au plus) et Jobicy (offres ouvertes depuis la France), API publiques sans clé. Seuls ces deux serveurs sont appelés, avec des mots de recherche et jamais de donnée personnelle. La recherche se lance à l'ouverture de la liste des offres, au plus toutes les six heures, et à la demande. Ces offres (marquées `local`) restent à la synchronisation avec le PC ; leur statut et leurs notes restent sur le téléphone, le PC ne les connaissant pas.
+
+## Journal et pont vers le PC
+
+L'application mobile garde un journal local : À propos, puis Journal. Il note les
+synchronisations, les vérifications d'offres en arrière-plan, les dépôts sur le PC et les
+erreurs non rattrapées (type, message, lignes de pile de l'appli). Il tourne sur 400 lignes.
+Les adresses réseau, courriels, jetons et longues suites opaques sont masqués avant écriture :
+le fichier peut se partager sans fuite.
+
+Pour le lire sur le PC sans copier-coller :
+
+1. `python -m tools.recevoir_diagnostic --dossier ~/diagnostics` affiche l'adresse du PC, le
+   port (8765) et un jeton. `--jeton` ou `TREMPLIN_JETON` fixent le jeton pour ne pas le
+   changer à chaque lancement. Sous Windows, accepter la demande du pare-feu pour les réseaux
+   privés.
+2. Dans l'application, Journal puis « Envoyer au PC » : au premier envoi, saisir l'adresse, le
+   port et le jeton. Ils restent dans le stockage chiffré du téléphone (« Régler le PC » les
+   change).
+3. Le fichier arrive dans `~/diagnostics/tremplin/tremplin-journal-aaaammjj-hhmmss.txt`.
+
+Protections : l'appli n'envoie qu'à une adresse de réseau privé ; le récepteur refuse toute
+machine hors du réseau privé, exige le jeton (comparaison à temps constant), limite chaque
+fichier à 25 Mo et nettoie les noms de fichier. Le trafic part en clair sur le Wi-Fi de la
+maison : à utiliser sur un réseau de confiance. Le récepteur est le même que celui des autres
+applis de la maison, chacune rangée dans un dossier à son nom.

@@ -7,12 +7,26 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/texts.dart';
 import 'platform/app_services.dart';
 import 'revision_state.dart';
+import 'services/app_log.dart';
+import 'services/auto_log_send.dart';
+import 'services/pc_link.dart';
 import 'screens/home_screen.dart';
 import 'screens/connect_screen.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Les erreurs non rattrapées vont au journal local, sans traceur tiers.
+  final vPreviousHandler = FlutterError.onError;
+  FlutterError.onError = (pDetails) {
+    appLog.error(pDetails.exception, pDetails.stack);
+    vPreviousHandler?.call(pDetails);
+  };
+  WidgetsBinding.instance.platformDispatcher.onError = (pError, pStack) {
+    appLog.error(pError, pStack);
+
+    return true;
+  };
   // Vérification des offres en arrière-plan sur Android ; rien dans le navigateur.
   await startBackgroundTasks();
 
@@ -79,6 +93,14 @@ class StartScreen extends StatefulWidget {
 class _StartScreenState extends State<StartScreen> {
   late final Future<void> loading = widget.state.load();
 
+  Future<void> _autoSendLog() async {
+    try {
+      await autoSendLog(pStore: SecureBridgeStore(), pLink: HttpPcLink(), pLog: appLog);
+    } on Object {
+      // L'envoi automatique ne doit jamais gêner l'ouverture de l'appli.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final rScreen = FutureBuilder<void>(
@@ -92,7 +114,7 @@ class _StartScreenState extends State<StartScreen> {
         // de réviser tout de suite avec le paquet livré
         return widget.state.settings == null && widget.state.package == null
             ? ConnectScreen(state: widget.state)
-            : HomeScreen(state: widget.state);
+            : HomeScreen(state: widget.state, autoSend: _autoSendLog);
       },
     );
 

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/texts.dart';
 import '../logic/app_info.dart';
 import '../revision_state.dart';
+import 'logs_screen.dart';
 import 'setup_screen.dart';
 
 /// Nom de la langue choisie dans les réglages, dans la langue affichée.
@@ -69,6 +70,16 @@ class AboutScreen extends StatelessWidget {
                   subtitle: Text(vText.aboutReportHint),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => launchUrl(reportIssueUri(), mode: LaunchMode.externalApplication),
+                ),
+                ListTile(
+                  key: const Key('about-logs'),
+                  leading: const Icon(Icons.receipt_long_outlined),
+                  title: Text(vText.logsAbout),
+                  subtitle: Text(vText.logsAboutHint),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => LogsScreen()),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.description_outlined),

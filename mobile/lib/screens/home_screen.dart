@@ -27,7 +27,10 @@ import 'tracking_screen.dart';
 import 'voice_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.state});
+  const HomeScreen({super.key, required this.state, this.autoSend});
+
+  /// Envoi automatique du journal au PC, lancé à l'ouverture et au retour dans l'appli.
+  final Future<void> Function()? autoSend;
 
   final RevisionState state;
 
@@ -45,7 +48,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     state.addListener(celebrateLevel);
 
     // Synchronisation à l'ouverture, sans attendre un geste de l'utilisateur.
-    WidgetsBinding.instance.addPostFrameCallback((_) => state.synchronizeQuietly());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      state.synchronizeQuietly();
+      widget.autoSend?.call();
+    });
     // Bouton « 5 min » du widget : révision express tout de suite
     widgetLaunches = state.homeWidget?.launches().listen((pUri) {
       if (isSprintLaunch(pUri) && mounted) {
@@ -76,6 +82,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Au retour dans l'application, le réseau est peut-être revenu.
     if (pState == AppLifecycleState.resumed) {
       state.synchronizeQuietly();
+      widget.autoSend?.call();
     }
   }
 

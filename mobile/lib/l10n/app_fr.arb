@@ -1457,6 +1457,35 @@
   "aboutReport": "Signaler une question fausse",
   "aboutReportHint": "Ouvre un signalement prérempli sur GitHub",
   "aboutLicenses": "Licences des bibliothèques",
+  "logsTitle": "Journal",
+  "logsHint": "Ce que l'appli a noté : synchronisations, vérifications d'offres, erreurs. Les adresses, jetons et courriels y sont masqués. Il reste sur le téléphone, sauf si tu l'envoies au PC.",
+  "logsEmpty": "Rien de noté pour l'instant.",
+  "logsSend": "Envoyer au PC",
+  "logsSent": "Journal déposé sur le PC",
+  "logsSendFailed": "Dépôt impossible : {reason}",
+  "@logsSendFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "logsSetPc": "Régler le PC",
+  "logsSetPcHint": "Lance tools/recevoir_diagnostic.py sur le PC : il affiche l'adresse, le port et le jeton à saisir ici.",
+  "logsHost": "Adresse du PC",
+  "logsPort": "Port",
+  "logsToken": "Jeton",
+  "logsSave": "Enregistrer",
+  "logsCancel": "Annuler",
+  "logsPcSaved": "PC enregistré",
+  "logsBridgeInvalid": "Adresse, port ou jeton non valide : l'adresse doit être celle d'un réseau privé et le jeton faire 8 signes au moins.",
+  "logsAuto": "Envoyer automatiquement",
+  "logsAutoHint": "À l'ouverture de l'appli, au plus toutes les 6 heures, sur le PC réglé ci-dessus.",
+  "logsCopy": "Copier",
+  "logsCopied": "Journal copié",
+  "logsClear": "Effacer",
+  "logsAbout": "Journal",
+  "logsAboutHint": "Voir, copier ou envoyer au PC ce que l'appli a noté",
   "hubAboutSubtitle": "Version, langue, données et code source",
   "cvTitre": "CV",
   "cvHubSousTitre": "Versions, adaptation à une offre, PDF et Word",
