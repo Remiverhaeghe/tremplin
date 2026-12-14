@@ -27,17 +27,17 @@ dependencies:
   flutter_timezone: ^5.1.1
   # Widget de l'écran d'accueil : questions à revoir et prochain entretien
   home_widget: ^0.10.0
-  http: ^1.2.2
+  http: ^1.7.0
   mobile_scanner: ^7.5.0
   path_provider: ^2.1.4
   # Envoi du CV : feuille de partage du système (courriel, Drive, enregistrer)
   share_plus: ^13.2.0
   # Bac à sable SQL hors ligne : SQLite embarqué dans l'application
-  sqlite3: ^3.9.2
+  sqlite3: ^3.9.3
   timezone: ^0.11.2
   url_launcher: ^6.3.3
   # Identifiant de chaque réponse : le serveur ignore un envoi en double
-  uuid: ^4.5.1
+  uuid: ^4.7.0
   workmanager: ^0.10.10
 
 dev_dependencies:
