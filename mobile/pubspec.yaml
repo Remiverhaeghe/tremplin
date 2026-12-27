@@ -33,12 +33,12 @@ dependencies:
   # Envoi du CV : feuille de partage du système (courriel, Drive, enregistrer)
   share_plus: ^13.2.0
   # Bac à sable SQL hors ligne : SQLite embarqué dans l'application
-  sqlite3: ^3.9.3
+  sqlite3: ^3.9.4
   timezone: ^0.11.2
   url_launcher: ^6.3.3
   # Identifiant de chaque réponse : le serveur ignore un envoi en double
   uuid: ^4.7.0
-  workmanager: ^0.10.10
+  workmanager: ^0.10.11
 
 dev_dependencies:
   flutter_test:
