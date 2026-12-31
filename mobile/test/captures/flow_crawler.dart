@@ -78,7 +78,10 @@ String _pageTitle(WidgetTester pTester) {
 }
 
 String _modalTitle(WidgetTester pTester) {
-  if (find.byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet).evaluate().isEmpty) {
+  if (find
+      .byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet)
+      .evaluate()
+      .isEmpty) {
     return '';
   }
   final vTexts = find.descendant(
@@ -106,16 +109,15 @@ List<Element> _targets() {
       )
       .evaluate()
       .forEach((pElement) {
-        if (pElement.widget is InkWell &&
-            pElement.findAncestorWidgetOfExactType<ListTile>() != null) {
-          return;
-        }
-        if (pElement.findAncestorWidgetOfExactType<AppBar>() != null ||
-            pElement.findAncestorWidgetOfExactType<NavigationBar>() != null) {
-          return;
-        }
-        rFound.add(pElement);
-      });
+    if (pElement.widget is InkWell && pElement.findAncestorWidgetOfExactType<ListTile>() != null) {
+      return;
+    }
+    if (pElement.findAncestorWidgetOfExactType<AppBar>() != null ||
+        pElement.findAncestorWidgetOfExactType<NavigationBar>() != null) {
+      return;
+    }
+    rFound.add(pElement);
+  });
 
   return rFound;
 }
@@ -251,9 +253,8 @@ Future<void> crawlScreens(
     }
     await pTester.tap(find.byType(NavigationDestination).at(vTab));
     await _wait(pTester);
-    final vLabel = pTester
-        .widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab))
-        .label;
+    final vLabel =
+        pTester.widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab)).label;
     await _record(pTester, pTitle: vLabel, pParent: '', pKind: 'tab');
     await _explore(pTester, _nodes.last['id']! as String, 1);
   }
