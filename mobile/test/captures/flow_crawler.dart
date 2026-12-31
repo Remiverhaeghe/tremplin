@@ -114,19 +114,19 @@ List<Element> _targets() {
       )
       .evaluate()
       .forEach((pElement) {
-        if (pElement.widget is InkWell &&
-            (pElement.findAncestorWidgetOfExactType<ListTile>() != null ||
-                pElement.findAncestorWidgetOfExactType<ButtonStyleButton>() != null ||
-                pElement.findAncestorWidgetOfExactType<IconButton>() != null ||
-                pElement.findAncestorWidgetOfExactType<FloatingActionButton>() != null)) {
-          return;
-        }
-        if (pElement.findAncestorWidgetOfExactType<AppBar>() != null ||
-            pElement.findAncestorWidgetOfExactType<NavigationBar>() != null) {
-          return;
-        }
-        rFound.add(pElement);
-      });
+    if (pElement.widget is InkWell &&
+        (pElement.findAncestorWidgetOfExactType<ListTile>() != null ||
+            pElement.findAncestorWidgetOfExactType<ButtonStyleButton>() != null ||
+            pElement.findAncestorWidgetOfExactType<IconButton>() != null ||
+            pElement.findAncestorWidgetOfExactType<FloatingActionButton>() != null)) {
+      return;
+    }
+    if (pElement.findAncestorWidgetOfExactType<AppBar>() != null ||
+        pElement.findAncestorWidgetOfExactType<NavigationBar>() != null) {
+      return;
+    }
+    rFound.add(pElement);
+  });
 
   return rFound;
 }
@@ -147,11 +147,11 @@ String _signature(Element pElement) {
 }
 
 Finder _verticalScrollable() => find.descendant(
-  of: find.byType(Scaffold).last,
-  matching: find.byWidgetPredicate(
-    (pWidget) => pWidget is Scrollable && pWidget.axisDirection == AxisDirection.down,
-  ),
-);
+      of: find.byType(Scaffold).last,
+      matching: find.byWidgetPredicate(
+        (pWidget) => pWidget is Scrollable && pWidget.axisDirection == AxisDirection.down,
+      ),
+    );
 
 /// Fait défiler l'écran d'un peu plus qu'une page ; rend faux quand il ne bouge plus.
 Future<bool> _scrollDown(WidgetTester pTester) async {
@@ -224,9 +224,8 @@ Future<void> _exploreTabs(WidgetTester pTester, String pParent, String pTitle) a
       of: find.byElementPredicate((pOther) => identical(pOther, vLabels[vAt])),
       matching: find.byType(Text),
     );
-    final vName = vText.evaluate().isEmpty
-        ? '$vAt'
-        : _textOf(vText.evaluate().first.widget as Text);
+    final vName =
+        vText.evaluate().isEmpty ? '$vAt' : _textOf(vText.evaluate().first.widget as Text);
     await _guarded(() async {
       await pTester.tap(find.byElementPredicate((pOther) => identical(pOther, vLabels[vAt])));
       await _wait(pTester);
@@ -370,9 +369,8 @@ Future<void> crawlScreens(
     }
     await pTester.tap(find.byType(NavigationDestination).at(vTab));
     await _wait(pTester);
-    final vLabel = pTester
-        .widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab))
-        .label;
+    final vLabel =
+        pTester.widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab)).label;
     await _record(pTester, pTitle: vLabel, pParent: '', pKind: 'tab');
     await _explore(pTester, _nodes.last['id']! as String, _nodes.last['title']! as String, 1);
   }
