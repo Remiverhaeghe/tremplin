@@ -23,7 +23,6 @@ void main() {
       pTester.view.devicePixelRatio = 3;
       addTearDown(pTester.view.reset);
       debugDisableShadows = false;
-      addTearDown(() => debugDisableShadows = true);
 
       final vState = await pTester.runAsync(() async {
         final rState = await buildState();
@@ -37,6 +36,8 @@ void main() {
       await pTester.runAsync(() => vState.setDisplay(pLanguage: 'fr'));
 
       await crawlScreens(pTester, capture, pMaxDepth: 3);
+      // Remis avant le contrôle des variables de dessin, fait avant les addTearDown
+      debugDisableShadows = true;
     },
   );
 }
