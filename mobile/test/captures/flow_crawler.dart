@@ -60,6 +60,9 @@ Future<void> _wait(WidgetTester pTester) async {
 }
 
 String _pageTitle(WidgetTester pTester) {
+  if (find.byType(Scaffold).evaluate().isEmpty) {
+    return '';
+  }
   final vBar = find.descendant(of: find.byType(Scaffold).last, matching: find.byType(AppBar));
   if (vBar.evaluate().isNotEmpty) {
     final vTexts = find.descendant(of: vBar.first, matching: find.byType(Text));
@@ -75,6 +78,9 @@ String _pageTitle(WidgetTester pTester) {
 }
 
 String _modalTitle(WidgetTester pTester) {
+  if (find.byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet).evaluate().isEmpty) {
+    return '';
+  }
   final vTexts = find.descendant(
     of: find.byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet).last,
     matching: find.byType(Text),
@@ -100,15 +106,16 @@ List<Element> _targets() {
       )
       .evaluate()
       .forEach((pElement) {
-    if (pElement.widget is InkWell && pElement.findAncestorWidgetOfExactType<ListTile>() != null) {
-      return;
-    }
-    if (pElement.findAncestorWidgetOfExactType<AppBar>() != null ||
-        pElement.findAncestorWidgetOfExactType<NavigationBar>() != null) {
-      return;
-    }
-    rFound.add(pElement);
-  });
+        if (pElement.widget is InkWell &&
+            pElement.findAncestorWidgetOfExactType<ListTile>() != null) {
+          return;
+        }
+        if (pElement.findAncestorWidgetOfExactType<AppBar>() != null ||
+            pElement.findAncestorWidgetOfExactType<NavigationBar>() != null) {
+          return;
+        }
+        rFound.add(pElement);
+      });
 
   return rFound;
 }
@@ -244,8 +251,9 @@ Future<void> crawlScreens(
     }
     await pTester.tap(find.byType(NavigationDestination).at(vTab));
     await _wait(pTester);
-    final vLabel =
-        pTester.widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab)).label;
+    final vLabel = pTester
+        .widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab))
+        .label;
     await _record(pTester, pTitle: vLabel, pParent: '', pKind: 'tab');
     await _explore(pTester, _nodes.last['id']! as String, 1);
   }
