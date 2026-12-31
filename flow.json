@@ -1,0 +1,194 @@
+[
+ {
+  "id": "001-reviser",
+  "title": "Réviser",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "002-revision-express",
+  "title": "Révision express",
+  "parent": "001-reviser",
+  "kind": "page"
+ },
+ {
+  "id": "003-revision-a-la-voix",
+  "title": "Révision à la voix",
+  "parent": "001-reviser",
+  "kind": "page"
+ },
+ {
+  "id": "004-contre-la-montre",
+  "title": "Contre la montre",
+  "parent": "001-reviser",
+  "kind": "page"
+ },
+ {
+  "id": "005-offres",
+  "title": "Offres",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "006-suivi",
+  "title": "Suivi",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "007-noter-une-candidature",
+  "title": "Noter une candidature",
+  "parent": "006-suivi",
+  "kind": "page"
+ },
+ {
+  "id": "008-selectionner-une-date",
+  "title": "Sélectionner une date",
+  "parent": "007-noter-une-candidature",
+  "kind": "modal"
+ },
+ {
+  "id": "009-entretien",
+  "title": "Entretien",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "010-cv",
+  "title": "CV",
+  "parent": "009-entretien",
+  "kind": "page"
+ },
+ {
+  "id": "011-importer-mon-parcours",
+  "title": "Importer mon parcours",
+  "parent": "010-cv",
+  "kind": "modal"
+ },
+ {
+  "id": "012-simulation-d-entretien",
+  "title": "Simulation d'entretien",
+  "parent": "009-entretien",
+  "kind": "page"
+ },
+ {
+  "id": "013-ecran-13",
+  "title": "Écran 13",
+  "parent": "009-entretien",
+  "kind": "page"
+ },
+ {
+  "id": "014-auto-evaluation",
+  "title": "Auto-évaluation",
+  "parent": "009-entretien",
+  "kind": "page"
+ },
+ {
+  "id": "015-plus",
+  "title": "Plus",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "016-statistiques",
+  "title": "Statistiques",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "017-examen-blanc",
+  "title": "Examen blanc",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "018-simulations",
+  "title": "Simulations",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "019-guides-et-schemas",
+  "title": "Guides et schémas",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "020-guide-docker",
+  "title": "Guide Docker",
+  "parent": "019-guides-et-schemas",
+  "kind": "page"
+ },
+ {
+  "id": "021-parametres",
+  "title": "Paramètres",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "022-connexion-au-pc",
+  "title": "Connexion au PC",
+  "parent": "021-parametres",
+  "kind": "page"
+ },
+ {
+  "id": "023-scanner-le-qr-code",
+  "title": "Scanner le QR code",
+  "parent": "022-connexion-au-pc",
+  "kind": "page"
+ },
+ {
+  "id": "024-connection-to-the-pc",
+  "title": "Connection to the PC",
+  "parent": "021-parametres",
+  "kind": "page"
+ },
+ {
+  "id": "025-scan-the-qr-code",
+  "title": "Scan the QR code",
+  "parent": "024-connection-to-the-pc",
+  "kind": "page"
+ },
+ {
+  "id": "026-statistics",
+  "title": "Statistics",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "027-mock-exam",
+  "title": "Mock exam",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "028-guides-and-diagrams",
+  "title": "Guides and diagrams",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "029-settings",
+  "title": "Settings",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "030-about",
+  "title": "About",
+  "parent": "015-plus",
+  "kind": "page"
+ },
+ {
+  "id": "031-log",
+  "title": "Log",
+  "parent": "030-about",
+  "kind": "page"
+ },
+ {
+  "id": "032-licenses",
+  "title": "Licenses",
+  "parent": "030-about",
+  "kind": "page"
+ }
+]
