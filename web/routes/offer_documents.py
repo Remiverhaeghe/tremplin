@@ -19,6 +19,7 @@ from job.cv_export import (
     write_letter_pdf,
 )
 from job.geocoding import load_home
+from job.jalon_offer import build_jalon_offer, get_jalon_file_name, write_jalon_offer
 from job.profile import is_profile_empty, load_profile
 from web.dependencies import get_database_file, require_csrf
 from web.rendering import templates
@@ -43,6 +44,32 @@ def build_document_response(pContent, pFileName):
         ),
         headers={
             "Content-Disposition": "attachment; filename*=UTF-8''" + quote(pFileName)
+        },
+    )
+
+    return rResponse
+
+
+@router.get("/offer/jalon")
+def download_jalon_offer(
+    pSource: str = Query(alias="source"),
+    pSourceId: str = Query(alias="id"),
+    pDatabaseFile: str = Depends(get_database_file),
+):
+    """Télécharge l'offre au format lu par Jalon, à déposer dans son dossier `a-envoyer`."""
+
+    vOffer = get_existing_offer(pDatabaseFile, pSource, pSourceId)
+    vContent = build_jalon_offer(vOffer)
+
+    if vContent is None:
+        raise HTTPException(status_code=400, detail="Offre sans salaire ni compétence.")
+
+    rResponse = Response(
+        write_jalon_offer(vContent),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": "attachment; filename*=UTF-8''"
+            + quote(get_jalon_file_name(vOffer))
         },
     )
 

@@ -261,6 +261,7 @@
             <p>
                 <a class="button" href="{{ url_for('download_tailored_cv').path }}?source={{ offer.source | urlencode }}&id={{ offer.source_id | urlencode }}">{{ icon("download", 16) }} CV en Word</a>
                 <a class="button" href="{{ url_for('download_tailored_cv').path }}?source={{ offer.source | urlencode }}&id={{ offer.source_id | urlencode }}&format=pdf">{{ icon("file-text", 16) }} CV en PDF</a>
+                <a class="button" href="{{ url_for('download_jalon_offer').path }}?source={{ offer.source | urlencode }}&id={{ offer.source_id | urlencode }}" title="Fichier à déposer dans le dossier a-envoyer de Jalon pour comparer cette offre à votre poste">{{ icon("send", 16) }} Envoyer à Jalon</a>
                 <span class="muted">Votre profil réordonné : compétences demandées en tête, expériences les plus proches d'abord. À relire avant envoi.</span>
             </p>
             <h3>Brouillon de lettre de motivation</h3>

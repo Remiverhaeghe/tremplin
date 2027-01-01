@@ -105,6 +105,7 @@ Documents/JobBoard/
 
 | Document | Contenu |
 |---|---|
+| [Envoyer une offre à Jalon](docs/echange-jalon.md) | Fichier d'offre lu par Jalon pour comparer avec le poste actuel |
 | [Fonctionnalités](docs/fonctionnalites.md) | Sources d'emploi, bureau, web, candidatures, évolutions |
 | [Architecture](docs/architecture.md) | Organisation du code, qualité, arborescence |
 | [Sécurité](docs/securite.md) | Mesures en place ; signalement dans [SECURITY.md](SECURITY.md) |

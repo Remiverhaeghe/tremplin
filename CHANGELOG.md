@@ -5,6 +5,10 @@ dans l'historique git.
 
 ## Non publié
 
+### Envoyer une offre à Jalon
+- Sur la fiche d'une offre, le bouton « Envoyer à Jalon » télécharge un fichier `offre-<entreprise>.json` au format `jalon-offre` : nom, brut annuel (moyenne de la fourchette, converti depuis un taux mensuel ou horaire), 13e mois et compétences demandées ; une valeur absente ou hors des plages de Jalon est laissée de côté
+- À déposer dans le dossier `a-envoyer` du pont de Jalon ; Jalon le lit dans « Et si j'allais ailleurs… » (voir `docs/echange-jalon.md`)
+
 ### Journal de l'application mobile et pont vers le PC
 - Le téléphone tient un journal local (400 lignes, À propos puis Journal) : synchronisations, vérifications d'offres en arrière-plan, pont, et erreurs non rattrapées avec les lignes de pile de l'appli ; adresses réseau, courriels, jetons et longues suites opaques y sont masqués
 - « Envoyer au PC » dépose le journal par HTTP sur le récepteur `python -m tools.recevoir_diagnostic` (port 8765, jeton, réseau privé seulement, 25 Mo au plus, nom de fichier nettoyé) ; l'adresse, le port et le jeton se saisissent une fois et restent dans le stockage chiffré du téléphone, jamais dans le journal

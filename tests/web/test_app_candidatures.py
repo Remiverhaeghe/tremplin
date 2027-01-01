@@ -771,3 +771,18 @@ def test_status_history_is_shown_on_the_offer(client):
     ).text
 
     assert "Historique : Postulé le" in vPage
+
+
+def test_jalon_offer_is_downloaded(client):
+    """Vérifie le fichier d'offre pour Jalon : JSON nommé d'après l'entreprise."""
+
+    vResponse = client.get("/offer/jalon?source=adzuna&id=new")
+
+    assert vResponse.status_code == 200
+    assert vResponse.json()["format"] == "jalon-offre"
+    assert vResponse.json()["name"] == "Entreprise A"
+    assert "offre-entreprise-a.json" in vResponse.headers["content-disposition"]
+
+    client.post("/profile", data={"skills": "Python, Django", "experiences": ""})
+
+    assert "Envoyer à Jalon" in client.get("/offer?source=adzuna&id=new").text
